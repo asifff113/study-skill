@@ -1,0 +1,200 @@
+{
+  "output": "D:\\projects\\study skill\\examples\\standard-error\\dist\\sampling-distributions-and-the-standard-error.html",
+  "title": "Sampling Distributions and the Standard Error",
+  "bytes": 73917,
+  "words": 2581,
+  "minutes": 12,
+  "depth": "standard",
+  "sections": [
+    {
+      "id": "start-here",
+      "number": "",
+      "title": "Start here",
+      "level": 1,
+      "file": "00-start-here.md"
+    },
+    {
+      "id": "samples-and-their-statistics",
+      "number": "1",
+      "title": "Samples and their statistics",
+      "level": 1,
+      "file": "01-samples.md"
+    },
+    {
+      "id": "population-sample",
+      "number": "1.1",
+      "title": "Population, sample, parameter, statistic",
+      "level": 2,
+      "file": "01-samples.md"
+    },
+    {
+      "id": "sampling-distribution",
+      "number": "1.2",
+      "title": "The sampling distribution",
+      "level": 2,
+      "file": "01-samples.md"
+    },
+    {
+      "id": "the-standard-error",
+      "number": "2",
+      "title": "The standard error",
+      "level": 1,
+      "file": "02-standard-error.md"
+    },
+    {
+      "id": "standard-error",
+      "number": "2.1",
+      "title": "How far a sample mean typically misses",
+      "level": 2,
+      "file": "02-standard-error.md"
+    },
+    {
+      "id": "clt",
+      "number": "2.2",
+      "title": "The shape: the central limit theorem",
+      "level": 2,
+      "file": "02-standard-error.md"
+    }
+  ],
+  "section_words": {
+    "start-here": 249,
+    "samples-and-their-statistics": 48,
+    "population-sample": 500,
+    "sampling-distribution": 798,
+    "the-standard-error": 51,
+    "standard-error": 451,
+    "clt": 445
+  },
+  "citations": [
+    {
+      "section": "start-here",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "population-sample",
+      "text": "S1 p.2"
+    },
+    {
+      "section": "population-sample",
+      "text": "S1 p.2"
+    },
+    {
+      "section": "population-sample",
+      "text": "S1 p.2"
+    },
+    {
+      "section": "population-sample",
+      "text": "S1 p.2"
+    },
+    {
+      "section": "population-sample",
+      "text": "S1 p.2"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "sampling-distribution",
+      "text": "S1 p.3"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.6"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.5"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.5"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.4-5"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.6"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.6"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.6"
+    }
+  ],
+  "stats": {
+    "checks": 5,
+    "quizzes": 2,
+    "cards": 12,
+    "figures": 1,
+    "callouts": {
+      "takeaway": 1,
+      "intuition": 4,
+      "definition": 3,
+      "formula": 3,
+      "example": 1,
+      "pitfall": 2,
+      "theorem": 1
+    },
+    "deep": 0,
+    "steps": 1
+  },
+  "uses_math": true,
+  "uses_mermaid": false,
+  "offline": false,
+  "warnings": [],
+  "content_files": [
+    "00-start-here.md",
+    "01-samples.md",
+    "02-standard-error.md"
+  ]
+}

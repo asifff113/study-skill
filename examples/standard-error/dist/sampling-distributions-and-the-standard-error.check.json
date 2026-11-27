@@ -1,0 +1,13 @@
+{
+  "fails": 0,
+  "warnings": 1,
+  "coverage": "page coverage 100% (5 of 5 content pages cited; floor 90%)",
+  "items": [
+    {
+      "level": "WARN",
+      "area": "coverage",
+      "message": "S1: 3 of 9 emphasised source terms appear in the guide (33%). Missing: Populations and samples; Key terms: Population, Sample, Parameter, Statistic; Key terms: Sampling distribution, Unbiased estimator; Key terms: Standard error; Key terms: Central limit theorem; Spread shrinks as n grows",
+      "fix": "the source bolded these for a reason: define each one where it belongs"
+    }
+  ]
+}

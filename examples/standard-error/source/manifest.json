@@ -1,0 +1,253 @@
+{
+ "version": 1,
+ "docs": [
+  {
+   "id": "S1",
+   "file": "lecture-05-sampling.pdf",
+   "path": "../source-material/lecture-05-sampling.pdf",
+   "type": "pdf",
+   "engine": "pymupdf",
+   "unit": "p",
+   "pages_total": 6,
+   "words_total": 342,
+   "pages": [
+    {
+     "n": 1,
+     "words": 22,
+     "images": 0,
+     "drawings": 0,
+     "needs_visual": true,
+     "empty": false,
+     "emph": [
+      "Lecture 5: Sampling distributions and the standard error"
+     ],
+     "render": "S1/img/p001.png",
+     "file": "S1/p001.md"
+    },
+    {
+     "n": 2,
+     "words": 80,
+     "images": 0,
+     "drawings": 0,
+     "needs_visual": false,
+     "empty": false,
+     "emph": [
+      "Key terms: Population, Sample, Parameter, Statistic",
+      "Populations and samples"
+     ],
+     "file": "S1/p002.md"
+    },
+    {
+     "n": 3,
+     "words": 81,
+     "images": 0,
+     "drawings": 0,
+     "needs_visual": false,
+     "empty": false,
+     "emph": [
+      "Key terms: Sampling distribution, Unbiased estimator",
+      "The sampling distribution"
+     ],
+     "file": "S1/p003.md"
+    },
+    {
+     "n": 4,
+     "words": 56,
+     "images": 0,
+     "drawings": 0,
+     "needs_visual": false,
+     "empty": false,
+     "emph": [
+      "Key terms: Standard error",
+      "The standard error"
+     ],
+     "file": "S1/p004.md"
+    },
+    {
+     "n": 5,
+     "words": 57,
+     "images": 0,
+     "drawings": 0,
+     "needs_visual": false,
+     "empty": false,
+     "emph": [
+      "Key terms: Central limit theorem",
+      "The central limit theorem"
+     ],
+     "file": "S1/p005.md"
+    },
+    {
+     "n": 6,
+     "words": 46,
+     "images": 0,
+     "drawings": 26,
+     "needs_visual": true,
+     "empty": false,
+     "emph": [
+      "Spread shrinks as n grows"
+     ],
+     "render": "S1/img/p006.png",
+     "file": "S1/p006.md"
+    }
+   ],
+   "outline": [
+    {
+     "level": 1,
+     "title": "Populations and samples",
+     "page": 2
+    },
+    {
+     "level": 1,
+     "title": "The sampling distribution",
+     "page": 3
+    },
+    {
+     "level": 1,
+     "title": "The standard error",
+     "page": 4
+    },
+    {
+     "level": 1,
+     "title": "The central limit theorem",
+     "page": 5
+    }
+   ],
+   "chunks": [
+    {
+     "title": "Populations and samples",
+     "start": 2,
+     "end": 2
+    },
+    {
+     "title": "The sampling distribution",
+     "start": 3,
+     "end": 3
+    },
+    {
+     "title": "The standard error",
+     "start": 4,
+     "end": 4
+    },
+    {
+     "title": "The central limit theorem",
+     "start": 5,
+     "end": 6
+    }
+   ],
+   "emph_terms": [
+    {
+     "term": "Lecture 5: Sampling distributions and the standard error",
+     "page": 1
+    },
+    {
+     "term": "Populations and samples",
+     "page": 2
+    },
+    {
+     "term": "Key terms: Population, Sample, Parameter, Statistic",
+     "page": 2
+    },
+    {
+     "term": "The sampling distribution",
+     "page": 3
+    },
+    {
+     "term": "Key terms: Sampling distribution, Unbiased estimator",
+     "page": 3
+    },
+    {
+     "term": "The standard error",
+     "page": 4
+    },
+    {
+     "term": "Key terms: Standard error",
+     "page": 4
+    },
+    {
+     "term": "The central limit theorem",
+     "page": 5
+    },
+    {
+     "term": "Key terms: Central limit theorem",
+     "page": 5
+    },
+    {
+     "term": "Spread shrinks as n grows",
+     "page": 6
+    }
+   ],
+   "numbers": [
+    {
+     "page": 3,
+     "value": "3.5",
+     "context": "an unbiased estimator. Example: for one fair die, mu = 3.5. Averages of 2 dice still centre on 3.5, but they b"
+    },
+    {
+     "page": 3,
+     "value": "3.5",
+     "context": "an unbiased estimator. Example: for one fair die, mu = 3.5. Averages of 2 dice still centre on 3.5, but they b"
+    },
+    {
+     "page": 4,
+     "value": "12",
+     "context": "square root, quadrupling the sample size only halves the standard error. Worked example: sigma = 12 and n = 36"
+    },
+    {
+     "page": 4,
+     "value": "36",
+     "context": "square root, quadrupling the sample size only halves the standard error. Worked example: sigma = 12 and n = 36"
+    },
+    {
+     "page": 4,
+     "value": "12",
+     "context": "SE = 12 / 6 = 2. With n = 144, SE = 12 / 12 = 1."
+    },
+    {
+     "page": 4,
+     "value": "144",
+     "context": "SE = 12 / 6 = 2. With n = 144, SE = 12 / 12 = 1."
+    },
+    {
+     "page": 4,
+     "value": "12",
+     "context": "SE = 12 / 6 = 2. With n = 144, SE = 12 / 12 = 1."
+    },
+    {
+     "page": 4,
+     "value": "12",
+     "context": "SE = 12 / 6 = 2. With n = 144, SE = 12 / 12 = 1."
+    },
+    {
+     "page": 5,
+     "value": "30",
+     "context": "common rule of thumb is n of at least 30, but strongly skewed populations need more. Then about 95% of sample"
+    },
+    {
+     "page": 5,
+     "value": "95%",
+     "context": "common rule of thumb is n of at least 30, but strongly skewed populations need more. Then about 95% of sample"
+    },
+    {
+     "page": 5,
+     "value": "1.96",
+     "context": "means fall within 1.96 standard errors of mu."
+    },
+    {
+     "page": 6,
+     "value": "36",
+     "context": "Figure: histograms of sample means for n = 4 and n = 36. Common mistakes: confusing the standard error with th"
+    },
+    {
+     "page": 6,
+     "value": "36",
+     "context": "n = 36"
+    }
+   ],
+   "visual_pages": [
+    1,
+    6
+   ],
+   "empty_pages": []
+  }
+ ]
+}

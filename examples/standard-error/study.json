@@ -1,0 +1,14 @@
+{
+  "title": "Sampling Distributions and the Standard Error",
+  "subtitle": "Why a sample mean wobbles, how much it wobbles, and why that wobble shrinks so slowly",
+  "subject": "Introductory Statistics, Lecture 5",
+  "level": "First-year undergraduate",
+  "depth": "standard",
+  "palette": "slate",
+  "language": "en",
+  "sources": "source/manifest.json",
+  "min_coverage": 0.9,
+  "skip": [
+    "S1 p.1: title slide and course logistics (reading list, problem set due date)"
+  ]
+}

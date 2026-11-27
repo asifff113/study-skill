@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en" data-palette="slate" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="study-skill">
+<title>Sampling Distributions and the Standard Error</title>
+<script>
+/* Theme before paint, so a dark-mode reader never sees a white flash. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('sg-sampling-distributions-and-the-standard-:theme'); } catch (e) {}
+  if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.classList.add('js');
+})();
+</script>
+<style>
+/* ==========================================================================
+   study-skill shell. This stylesheet is the design system. Do not edit it per
+   guide: the builder copies it verbatim so the model spends its output budget
+   on teaching, not CSS. Palettes: paper (default), slate (STEM), ink (law and
+   humanities). Every palette has a light and a dark set.
+   ========================================================================== */
+:root {
+  --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Charter, "Bitstream Charter", "Source Serif Pro", Cambria, serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "SF Pro Text", -apple-system, "Helvetica Neue", "Noto Sans", Ubuntu, Cantarell, sans-serif;
+  --font-mono: "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  --font-head: var(--font-body);
+  --measure: 70ch;
+  --wide: 980px;
+  --side: 272px;
+  --radius: 6px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --fs-body: 1.0625rem;
+  --lh-body: 1.68;
+
+  --bg: #fcfcfa; --surface: #f3f2ee; --surface-2: #ebe9e3;
+  --ink: #1c1d20; --ink-2: #33363b; --muted: #5d6168; --rule: #dcdad3;
+  --accent: #2a5aa8; --accent-ink: #ffffff; --link: #2a5aa8;
+  --c-intuition: #a16207; --c-definition: #2a5aa8; --c-formula: #5a4fa3;
+  --c-example: #2f7a4b; --c-pitfall: #b23b2a; --c-exam: #b0541a;
+  --c-note: #4f5d6e; --c-extra: #6b6f76; --c-takeaway: #1f6f78;
+  --good: #2f7a4b; --shaky: #a16207; --bad: #b23b2a;
+  --mark: #fff1b8; --code-bg: #f0efeb; --focus: #2a5aa8;
+}
+:root[data-palette="slate"] {
+  --font-body: var(--font-ui);
+  --font-head: var(--font-ui);
+  --lh-body: 1.62;
+  --bg: #f8fafb; --surface: #eef2f5; --surface-2: #e3e9ee;
+  --ink: #142029; --ink-2: #2a3a46; --muted: #52616e; --rule: #d3dce3;
+  --accent: #0e6f73; --link: #0e6f73; --c-definition: #0e6f73; --c-takeaway: #0e6f73;
+  --code-bg: #eaeff3; --focus: #0e6f73;
+}
+:root[data-palette="ink"] {
+  --bg: #fdfcf9; --surface: #f4f1ec; --surface-2: #ebe6de;
+  --ink: #231a1b; --ink-2: #3a2e30; --muted: #66595b; --rule: #e0d8cf;
+  --accent: #8a2a3b; --link: #8a2a3b; --c-definition: #8a2a3b;
+  --code-bg: #f1ede6; --focus: #8a2a3b;
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --surface: #1a1d21; --surface-2: #23272c;
+  --ink: #e8eaed; --ink-2: #ccd0d6; --muted: #a2a9b2; --rule: #2e3339;
+  --accent: #8cb4f5; --accent-ink: #0d1117; --link: #8cb4f5;
+  --c-intuition: #e3b341; --c-definition: #8cb4f5; --c-formula: #b6a8f0;
+  --c-example: #7fc79a; --c-pitfall: #f08a78; --c-exam: #f0a46a;
+  --c-note: #a9b6c6; --c-extra: #9aa0a8; --c-takeaway: #6fc6cf;
+  --good: #7fc79a; --shaky: #e3b341; --bad: #f08a78;
+  --mark: #5a4a12; --code-bg: #1d2126; --focus: #8cb4f5;
+}
+:root[data-theme="dark"][data-palette="slate"] { --bg: #0f1418; --surface: #161d22; --surface-2: #1e272e; --accent: #5fc2c6; --link: #5fc2c6; --c-definition: #5fc2c6; --c-takeaway: #5fc2c6; --focus: #5fc2c6; }
+:root[data-theme="dark"][data-palette="ink"] { --bg: #151213; --surface: #1d191a; --surface-2: #272123; --accent: #e8909f; --link: #e8909f; --c-definition: #e8909f; --focus: #e8909f; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body);
+  text-rendering: optimizeLegibility; font-kerning: normal; hanging-punctuation: first;
+}
+a { color: var(--link); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--bg); padding: var(--s2) var(--s3); z-index: 50; }
+.skip:focus { left: var(--s2); top: var(--s2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.ico { width: 1.05em; height: 1.05em; vertical-align: -0.16em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s2);
+  height: 52px; padding: 0 var(--s4); background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-bottom: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.875rem;
+  -webkit-backdrop-filter: saturate(1.2) blur(6px); backdrop-filter: saturate(1.2) blur(6px);
+}
+.bar .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; color: var(--ink-2); }
+.bar button, .bar a.btn {
+  font: inherit; color: var(--ink-2); background: transparent; border: 1px solid transparent; border-radius: var(--radius);
+  height: 34px; padding: 0 var(--s3); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none;
+}
+.bar button:hover { background: var(--surface); }
+.bar button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); border-color: var(--rule); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius); padding: 2px; gap: 2px; }
+.seg button { height: 28px; padding: 0 10px; }
+#menuBtn { display: none; }
+.badge { min-width: 1.4em; height: 1.4em; padding: 0 5px; border-radius: 99px; background: var(--c-pitfall); color: #fff; font-size: 0.72rem; display: none; align-items: center; justify-content: center; }
+.badge.on { display: inline-flex; }
+.progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 30; }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+.toc {
+  position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto;
+  padding: var(--s5) var(--s4) var(--s7); border-right: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.86rem; line-height: 1.4;
+}
+.toc .toc-h { font-weight: 600; color: var(--muted); margin: 0 0 var(--s3); font-size: 0.8rem; }
+.toc input { width: 100%; font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); color: var(--ink); margin-bottom: var(--s3); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 5px 8px; border-radius: 4px; color: var(--ink-2); text-decoration: none; }
+.toc a:hover { background: var(--surface); }
+.toc a.active { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.toc .lvl2 > a { padding-left: 22px; color: var(--muted); font-size: 0.83rem; }
+.toc .lvl2 > a.active { color: var(--ink); }
+.toc .num { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+main { min-width: 0; padding: var(--s7) var(--s6) var(--s8); }
+.page { max-width: var(--wide); margin: 0 auto; }
+.page > *, .sec > *, .chapter > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.page > .wide, .sec > .wide, .chapter > .wide, .sec > figure, .sec > .table-wrap, .chapter > figure, .chapter > .table-wrap, .sec > .compare, .sec > .stepper { max-width: var(--wide); }
+
+/* ---------- title block ---------- */
+.titleblock { padding-bottom: var(--s6); margin-bottom: var(--s6); border-bottom: 1px solid var(--rule); }
+.titleblock h1 { font-family: var(--font-head); font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.7rem); line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 var(--s3); font-weight: 700; text-wrap: balance; }
+.titleblock .sub { font-size: 1.18rem; color: var(--ink-2); margin: 0 0 var(--s4); text-wrap: pretty; }
+.titleblock .meta { font-family: var(--font-ui); font-size: 0.86rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.howto { font-family: var(--font-ui); font-size: 0.9rem; color: var(--ink-2); background: var(--surface); border-radius: var(--radius); padding: var(--s3) var(--s4); margin-top: var(--s5); }
+.howto p { margin: 0; }
+
+/* ---------- prose ---------- */
+h2, h3, h4 { font-family: var(--font-head); line-height: 1.22; text-wrap: balance; color: var(--ink); }
+.chapter { margin-top: var(--s8); }
+.chapter:first-of-type { margin-top: var(--s5); }
+.chapter > h2 { font-size: clamp(1.55rem, 1.2rem + 1.2vw, 1.95rem); margin: 0 auto var(--s4); padding-top: var(--s4); letter-spacing: -0.005em; }
+.chapter > h2 .num, .sec > h3 .num { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 0.45em; font-weight: 600; }
+.sec { margin-top: var(--s7); }
+.sec > h3 { font-size: 1.32rem; margin: 0 auto var(--s3); }
+h4 { font-size: 1.08rem; margin: var(--s5) auto var(--s2); }
+p { margin: 0 auto var(--s4); text-wrap: pretty; }
+ul, ol { padding-left: 1.4em; margin: 0 auto var(--s4); }
+li { margin: 0.25em 0; }
+li > p { margin-bottom: var(--s2); }
+strong { font-weight: 700; color: var(--ink); }
+mark { background: var(--mark); color: inherit; padding: 0 2px; border-radius: 2px; }
+blockquote { margin: 0 auto var(--s4); padding: var(--s1) var(--s4); border-left: 2px solid var(--rule); color: var(--ink-2); font-style: italic; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: var(--s6) auto; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+pre { position: relative; font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.55; background: var(--code-bg); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s3) var(--s4); overflow-x: auto; margin: 0 auto var(--s4); }
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .copy { position: absolute; top: 6px; right: 6px; font: 0.75rem var(--font-ui); color: var(--muted); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; padding: 2px 8px; cursor: pointer; opacity: 0; }
+pre:hover .copy, pre .copy:focus { opacity: 1; }
+.table-wrap { overflow-x: auto; margin: 0 auto var(--s5); border: 1px solid var(--rule); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; color: var(--ink-2); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+img { max-width: 100%; height: auto; }
+.math-display { overflow-x: auto; overflow-y: hidden; margin: 0 auto var(--s4); padding: var(--s1) 0; }
+.math-display.raw, .math.raw { font-family: var(--font-mono); font-size: 0.9em; }
+
+/* ---------- source chips ---------- */
+.src {
+  display: inline-block; font-family: var(--font-ui); font-size: 0.72rem; line-height: 1.5; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 0 6px; margin: 0 2px;
+  vertical-align: 0.12em; white-space: nowrap; text-decoration: none;
+}
+a.src:hover { color: var(--ink); border-color: var(--muted); }
+
+/* ---------- callouts (flat: 1px tinted border, tinted ground, labelled header) ---------- */
+.callout {
+  --c: var(--c-note);
+  border: 1px solid color-mix(in srgb, var(--c) 34%, var(--rule)); background: color-mix(in srgb, var(--c) 6%, var(--bg));
+  border-radius: var(--radius); padding: var(--s3) var(--s4) var(--s1); margin: var(--s5) auto;
+}
+.callout-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-size: 0.84rem; font-weight: 650; color: var(--c); margin-bottom: var(--s2); }
+.callout-h .tt { color: var(--ink); font-weight: 600; }
+.callout-h .tt::before { content: "·"; color: var(--muted); margin-right: 8px; }
+.callout-b > :last-child { margin-bottom: var(--s3); }
+.callout-b > * { max-width: none; }
+.c-intuition { --c: var(--c-intuition); }
+.c-definition { --c: var(--c-definition); }
+.c-formula { --c: var(--c-formula); }
+.c-example { --c: var(--c-example); }
+.c-pitfall { --c: var(--c-pitfall); }
+.c-exam { --c: var(--c-exam); }
+.c-takeaway { --c: var(--c-takeaway); }
+.c-note, .c-tip { --c: var(--c-note); }
+.c-warning { --c: var(--c-pitfall); }
+.c-extra { --c: var(--c-extra); border-style: dashed; background: transparent; }
+.c-cheatsheet { --c: var(--accent); font-size: 0.94rem; }
+.c-formula .formula-parts { list-style: none; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+.c-formula .formula-parts li { display: contents; }
+.c-formula .formula-parts .sym { text-align: right; }
+.readaloud { font-style: italic; color: var(--ink-2); }
+
+/* ---------- deep dive ---------- */
+details.deep { border: 1px solid var(--rule); border-radius: var(--radius); margin: var(--s5) auto; background: var(--bg); }
+details.deep > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: var(--s3) var(--s4); font-family: var(--font-ui); font-size: 0.92rem; font-weight: 600; color: var(--ink-2); }
+details.deep > summary::-webkit-details-marker { display: none; }
+details.deep > summary::after { content: "+"; margin-left: auto; color: var(--muted); font-weight: 400; font-size: 1.2rem; line-height: 1; }
+details.deep[open] > summary::after { content: "\2212"; }
+details.deep[open] > summary { border-bottom: 1px solid var(--rule); }
+details.deep > .deep-b { padding: var(--s4) var(--s4) var(--s1); }
+details.deep > .deep-b > * { max-width: none; }
+
+/* ---------- compare ---------- */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--rule); border-radius: var(--radius); margin: var(--s5) auto; overflow: hidden; }
+.compare > div { padding: var(--s3) var(--s4) var(--s1); }
+.compare > div + div { border-left: 1px solid var(--rule); }
+.compare .cmp-h { font-family: var(--font-ui); font-size: 0.84rem; font-weight: 650; margin-bottom: var(--s2); display: flex; gap: 8px; align-items: center; }
+.compare .bad .cmp-h { color: var(--c-pitfall); }
+.compare .good .cmp-h { color: var(--c-example); }
+.compare .bad { background: color-mix(in srgb, var(--c-pitfall) 5%, var(--bg)); }
+.compare .good { background: color-mix(in srgb, var(--c-example) 5%, var(--bg)); }
+
+/* ---------- figures ---------- */
+figure { margin: var(--s6) auto; }
+.fig-body { overflow-x: auto; display: flex; justify-content: center; }
+.fig-body svg { max-width: 100%; height: auto; display: block; color: var(--ink); font-family: var(--font-ui); }
+figcaption { font-family: var(--font-ui); font-size: 0.86rem; color: var(--ink-2); max-width: var(--measure); margin: var(--s3) auto 0; line-height: 1.5; }
+figcaption .fl { font-weight: 650; color: var(--ink); margin-right: 6px; }
+.mermaid-wrap { overflow-x: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s4); }
+pre.mermaid { background: none; border: 0; text-align: center; margin: 0; }
+/* SVG semantic helpers usable inside hand-written figures */
+.fig-body .stroke { stroke: var(--ink); } .fig-body .stroke-muted { stroke: var(--muted); } .fig-body .stroke-accent { stroke: var(--accent); }
+.fig-body .fill-bg { fill: var(--bg); } .fig-body .fill-surface { fill: var(--surface); } .fig-body .fill-accent { fill: var(--accent); } .fig-body .fill-ink { fill: var(--ink); } .fig-body .fill-muted { fill: var(--muted); }
+.fig-body .t { fill: var(--ink); font-size: 14px; } .fig-body .t-muted { fill: var(--muted); font-size: 12px; } .fig-body .t-accent { fill: var(--accent); font-size: 14px; font-weight: 600; }
+
+/* ---------- stepper ---------- */
+.stepper { border: 1px solid var(--rule); border-radius: var(--radius); margin: var(--s5) auto; }
+.stepper-h { font-family: var(--font-ui); font-size: 0.88rem; font-weight: 650; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.stepper-h .count { margin-left: auto; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.stepper ol.steps { margin: 0; padding: var(--s4) var(--s4) var(--s1) 2.6em; }
+.stepper ol.steps > li { margin-bottom: var(--s3); padding-left: 4px; }
+.stepper ol.steps > li::marker { color: var(--accent); font-family: var(--font-ui); font-weight: 650; }
+.stepper .why { display: block; font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+.stepper-ctl { display: none; gap: 8px; padding: 0 var(--s4) var(--s3); font-family: var(--font-ui); }
+.js .stepper[data-mode="step"] ol.steps > li { display: none; }
+.js .stepper[data-mode="step"] ol.steps > li.shown { display: list-item; }
+.js .stepper-ctl { display: flex; }
+.btn-s { font: 0.84rem var(--font-ui); color: var(--ink-2); background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius); padding: 5px 12px; cursor: pointer; }
+.btn-s:hover { background: var(--surface); }
+.btn-s:disabled { opacity: 0.45; cursor: default; }
+.btn-s.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ---------- self-check, quiz, cards ---------- */
+.checks { margin: var(--s5) auto; border: 1px solid var(--rule); border-radius: var(--radius); }
+.checks-h { font-family: var(--font-ui); font-size: 0.86rem; font-weight: 650; color: var(--c-takeaway); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); display: flex; gap: 8px; align-items: center; }
+.check { padding: var(--s3) var(--s4); }
+.check + .check { border-top: 1px solid var(--rule); }
+.check .q { margin: 0 0 var(--s2); font-weight: 600; }
+.check details > summary { cursor: pointer; font-family: var(--font-ui); font-size: 0.86rem; color: var(--link); width: max-content; }
+.check details > div { margin-top: var(--s2); padding-left: var(--s3); border-left: 2px solid var(--rule); }
+.check details > div > :last-child { margin-bottom: 0; }
+.rate { display: none; gap: 6px; margin-top: var(--s3); font-family: var(--font-ui); flex-wrap: wrap; align-items: center; }
+.js .rate { display: flex; }
+.rate .lbl { font-size: 0.78rem; color: var(--muted); margin-right: 4px; }
+.rate button { font: 0.78rem var(--font-ui); border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); border-radius: 99px; padding: 3px 11px; cursor: pointer; }
+.rate button[aria-pressed="true"][data-r="got"] { background: var(--good); border-color: var(--good); color: #fff; }
+.rate button[aria-pressed="true"][data-r="shaky"] { background: var(--shaky); border-color: var(--shaky); color: #fff; }
+.rate button[aria-pressed="true"][data-r="missed"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.quiz .opts { list-style: none; padding: 0; margin: 0 0 var(--s2); display: grid; gap: 6px; }
+.quiz .opts button { width: 100%; text-align: left; font: inherit; font-size: 0.97rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px 12px; cursor: pointer; display: flex; gap: 10px; }
+.quiz .opts button:hover { border-color: var(--muted); }
+.quiz .opts button .k { font-family: var(--font-ui); font-weight: 650; color: var(--muted); }
+.quiz .opts button.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--bg)); }
+.quiz .opts button.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--bg)); }
+.quiz .verdict { font-family: var(--font-ui); font-size: 0.86rem; font-weight: 650; min-height: 1.2em; }
+.quiz .verdict.right { color: var(--good); } .quiz .verdict.wrong { color: var(--bad); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: var(--s5) auto; }
+.card { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); padding: var(--s3); min-height: 92px; cursor: pointer; text-align: left; font: inherit; color: var(--ink); display: block; width: 100%; }
+.card .front { font-weight: 650; }
+.card .back { display: block; margin-top: var(--s2); color: var(--ink-2); font-size: 0.94rem; }
+.js .card .back { display: none; }
+.js .card.flipped .back { display: block; }
+.card .hint { display: none; font: 0.74rem var(--font-ui); color: var(--muted); margin-top: 6px; }
+.js .card:not(.flipped) .hint { display: block; }
+dl.gloss { margin: var(--s4) auto; }
+dl.gloss dt { font-weight: 700; margin-top: var(--s3); }
+dl.gloss dd { margin: 2px 0 0 0; color: var(--ink-2); }
+
+/* ---------- review drawer ---------- */
+.drawer { position: fixed; right: 16px; top: 64px; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 88px); overflow: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s4); z-index: 40; font-family: var(--font-ui); font-size: 0.9rem; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+.drawer.open { display: block; }
+.drawer h2 { font-family: var(--font-ui); font-size: 1rem; margin: 0 0 var(--s2); }
+.drawer p { margin: 0 0 var(--s3); color: var(--muted); }
+.drawer ol { padding-left: 1.2em; }
+.drawer .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--s3); }
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 650; border-radius: 99px; padding: 0 7px; color: #fff; margin-right: 6px; }
+.pill.shaky { background: var(--shaky); } .pill.missed { background: var(--bad); }
+
+/* ---------- sources + footer ---------- */
+.sources { font-family: var(--font-ui); font-size: 0.86rem; color: var(--ink-2); }
+.sources li { margin: 4px 0; }
+.foot { margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--rule); font-family: var(--font-ui); font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- reading modes ---------- */
+/* Skim keeps the skeleton: headings, definitions, formulas, takeaways, pitfalls, exam notes, figures. */
+.mode-skim .sec > :not(h3):not(.keep):not(figure), .mode-skim .chapter > :not(h2):not(.sec):not(.keep):not(figure) { display: none; }
+.mode-skim .sec { margin-top: var(--s5); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  #menuBtn { display: inline-flex; }
+  .toc { position: fixed; top: 52px; left: 0; bottom: 0; width: min(320px, 86vw); height: auto; background: var(--bg); z-index: 25; transform: translateX(-102%); transition: transform 0.2s ease; box-shadow: 0 0 0 100vmax transparent; }
+  .toc.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.35); }
+  main { padding: var(--s5) var(--s4) var(--s7); }
+  .bar .lbl-wide { display: none; }
+}
+@media (max-width: 640px) {
+  :root { --fs-body: 1rem; }
+  .compare { grid-template-columns: 1fr; }
+  .compare > div + div { border-left: 0; border-top: 1px solid var(--rule); }
+  .seg button { padding: 0 7px; }
+  .bar { padding: 0 var(--s2); gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- print: everything expanded, chrome hidden ---------- */
+@media print {
+  :root { --bg: #fff; --ink: #000; --ink-2: #222; --muted: #444; --surface: #f4f4f4; --rule: #bbb; }
+  .bar, .toc, .progress, .drawer, .rate, .stepper-ctl, .copy, .howto, .skip { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  body { font-size: 11pt; line-height: 1.5; }
+  .chapter { break-before: page; }
+  .chapter:first-of-type { break-before: auto; }
+  .callout, figure, .check, .compare, pre, table { break-inside: avoid; }
+  details.deep > .deep-b, .check details > div { display: block !important; }
+  .js .stepper ol.steps > li { display: list-item !important; }
+  .js .card .back { display: block !important; }
+  .mode-skim .sec > *, .mode-skim .chapter > * { display: revert !important; }
+  a { color: inherit; }
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M4 5h11M4 10h11M4 15h7"/><path d="M15 16l2 2 4-4"/></symbol>
+  <symbol id="i-intuition" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-definition" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h6"/></symbol>
+  <symbol id="i-formula" viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></symbol>
+  <symbol id="i-example" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="i-pitfall" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-takeaway" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-extra" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-deep" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 18h5v-4h5v-4h5V6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></symbol>
+  <symbol id="i-bad" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-good" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+</svg>
+
+<header class="bar">
+  <button id="menuBtn" type="button" aria-controls="toc" aria-expanded="false" title="Contents"><svg class="ico"><use href="#i-menu"/></svg><span class="sr">Contents</span></button>
+  <span class="t">Sampling Distributions and the Standard Error</span>
+  <div class="seg" role="group" aria-label="Reading depth">
+    <button type="button" data-mode="skim" aria-pressed="false" title="Skeleton only: definitions, formulas, takeaways">Skim</button>
+    <button type="button" data-mode="read" aria-pressed="true" title="Full text, deep dives folded">Read</button>
+    <button type="button" data-mode="full" aria-pressed="false" title="Everything open">Full</button>
+  </div>
+  <button type="button" id="reviewBtn" aria-controls="drawer" aria-expanded="false" title="Your review list"><svg class="ico"><use href="#i-review"/></svg><span class="lbl-wide">Review</span><span class="badge" id="reviewCount">0</span></button>
+  <button type="button" id="themeBtn" title="Light or dark"><svg class="ico"><use href="#i-moon"/></svg><span class="sr">Toggle dark mode</span></button>
+  <button type="button" id="printBtn" title="Print or save as PDF"><svg class="ico"><use href="#i-print"/></svg><span class="sr">Print</span></button>
+</header>
+
+<aside class="drawer" id="drawer" aria-label="Review list">
+  <h2>Review list</h2>
+  <p>Self-checks you marked <span class="pill shaky">Shaky</span> or <span class="pill missed">Missed</span>. They stay on this device.</p>
+  <ol id="reviewList"></ol>
+  <div class="row">
+    <button type="button" class="btn-s" id="ankiBtn">Export flashcards (Anki .tsv)</button>
+    <button type="button" class="btn-s" id="resetBtn">Clear my marks</button>
+  </div>
+</aside>
+
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Contents">
+    <p class="toc-h">Contents</p>
+    <label class="sr" for="tocFilter">Filter contents</label>
+    <input id="tocFilter" type="search" placeholder="Filter sections">
+    <ol><li><a href="#start-here">Start here</a></li><li><a href="#samples-and-their-statistics"><span class="num">1</span>Samples and their statistics</a><ol><li class="lvl2"><a href="#population-sample"><span class="num">1.1</span>Population, sample, parameter, statistic</a></li><li class="lvl2"><a href="#sampling-distribution"><span class="num">1.2</span>The sampling distribution</a></li></ol></li><li><a href="#the-standard-error"><span class="num">2</span>The standard error</a><ol><li class="lvl2"><a href="#standard-error"><span class="num">2.1</span>How far a sample mean typically misses</a></li><li class="lvl2"><a href="#clt"><span class="num">2.2</span>The shape: the central limit theorem</a></li></ol></li><li><a href="#sources">Sources</a></li></ol>
+  </nav>
+  <main id="content">
+    <article class="page">
+      <header class="titleblock">
+        <h1>Sampling Distributions and the Standard Error</h1>
+        <p class="sub">Why a sample mean wobbles, how much it wobbles, and why that wobble shrinks so slowly</p>
+        <ul class="meta"><li>Introductory Statistics, Lecture 5</li><li>First-year undergraduate</li><li>3 chapters, 4 sections</li><li>about 12 min of reading</li><li>7 self-checks</li><li>1 source file</li></ul>
+        <div class="howto"><p>Read straight through, or switch to Skim for the skeleton and Full to open every deep dive. Answer each self-check before you reveal it, then rate yourself; anything you mark Shaky or Missed collects in the Review list. Print keeps everything expanded.</p></div>
+      </header>
+<section class="chapter" id="start-here"><h2>Start here</h2>
+<p>This guide teaches Lecture 5 of an introductory statistics course: what happens to a sample mean when you repeat a study, how far a single sample mean is likely to be from the truth, and why collecting more data helps less than you might expect. Every claim is tied to a page of the lecture with a chip like <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>, so you can check it against your own slides.</p>
+<p>The whole lecture rests on one idea. When you compute a number from a sample, you are not looking at a fixed fact about the world. You are looking at <strong>one draw from a distribution of possible results</strong>, the results you would have got from all the other samples you could have drawn. Chapter 1 builds that distribution and finds its centre. Chapter 2 measures its spread (the standard error) and its shape (the central limit theorem), and shows how to use both.</p>
+<aside class="callout c-takeaway keep" data-kind="takeaway"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-takeaway"/></svg><span>Key takeaway</span><span class="tt">The lecture in one sentence</span></div><div class="callout-b"><p>A sample mean is a random quantity: it centres on the population mean, and its typical distance from it is <span class="math raw">$\sigma/\sqrt{n}$</span>, which shrinks only with the square root of the sample size.</p></div></aside>
+<p>Work through the chapters in order; each section assumes the one before it. Answer every self-check before you open its answer, then mark yourself honestly. The ones you mark Shaky or Missed collect in the Review list at the top of the page, which is the best place to start your next study session.</p>
+</section>
+<section class="chapter" id="samples-and-their-statistics"><h2><span class="num">1</span>Samples and their statistics</h2>
+<p>Before you can say how wrong a sample might be, you need words for the two things being compared: the group you care about and the part of it you actually measured. This chapter sets up that vocabulary and then asks what happens when the measurement is repeated.</p>
+<section class="sec" id="population-sample" data-sec="1.1"><h3><span class="num">1.1</span>Population, sample, parameter, statistic</h3>
+<aside class="callout c-intuition" data-kind="intuition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-intuition"/></svg><span>Intuition</span><span class="tt">Why the vocabulary matters</span></div><div class="callout-b"><p>Suppose you want the average sleep of every student at your university. You cannot ask all of them, so you ask 50. The average of those 50 is a fact about your 50 students. What you actually want is a fact about everyone. Statistics is the craft of getting from the first kind of fact to the second, and of saying how far off you might be.</p></div></aside>
+<p>The lecture names four ideas that keep these two worlds apart <span class="src" title="lecture-05-sampling.pdf">S1 p.2</span>:</p>
+<div class="table-wrap"><table><thead><tr><th>Term</th><th>What it is</th><th>Example</th><th>Symbol</th></tr></thead><tbody><tr><td><strong>Population</strong></td><td>the whole group you want to learn about</td><td>every student at the university</td><td></td></tr><tr><td><strong>Sample</strong></td><td>the part of the population you actually measure</td><td>the 50 students you asked</td><td><span class="math raw">$n$</span> = sample size</td></tr><tr><td><strong>Parameter</strong></td><td>a number that describes the population</td><td>the mean sleep of all students</td><td><span class="math raw">$\mu$</span> (population mean)</td></tr><tr><td><strong>Statistic</strong></td><td>a number computed from a sample</td><td>the mean sleep of your 50</td><td><span class="math raw">$\bar{x}$</span> (sample mean)</td></tr></tbody></table></div>
+<aside class="callout c-definition keep" data-kind="definition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-definition"/></svg><span>Definition</span><span class="tt">Parameter and statistic</span></div><div class="callout-b"><p>A <strong>parameter</strong> is a number that describes the population, such as the population mean <span class="math raw">$\mu$</span>. A <strong>statistic</strong> is a number computed from a sample, such as the sample mean <span class="math raw">$\bar{x}$</span>. We use the statistic to estimate the parameter <span class="src" title="lecture-05-sampling.pdf">S1 p.2</span>.</p></div></aside>
+<p>In words: the parameter is the true answer you want; the statistic is your best guess at it from the data you have. A useful memory hook is that <strong>p</strong>arameter goes with <strong>p</strong>opulation and <strong>s</strong>tatistic goes with <strong>s</strong>ample.</p>
+<p>The parameter is fixed. There is one true mean sleep for the whole university at a given time, even though nobody knows it. The statistic is not fixed: ask a different 50 students and you will get a different <span class="math raw">$\bar{x}$</span>. The lecture calls this <strong>sampling variability</strong>: different samples give different values of the statistic <span class="src" title="lecture-05-sampling.pdf">S1 p.2</span>. Sampling variability is not a mistake anyone made. It happens even when every sample is drawn perfectly at random and every answer is recorded perfectly, simply because each sample contains different people.</p>
+<div class="compare wide"><div class="bad"><div class="cmp-h"><svg class="ico" aria-hidden="true"><use href="#i-bad"/></svg>Common mistake</div><p>"My sample mean was 6.8 hours, so the average student sleeps 6.8 hours."</p></div><div class="good"><div class="cmp-h"><svg class="ico" aria-hidden="true"><use href="#i-good"/></svg>Correct reasoning</div><p>Your <em>sample</em> averaged 6.8 hours. The population mean <span class="math raw">$\mu$</span> is unknown; 6.8 is an estimate of it, and another random sample would give a somewhat different estimate.</p></div></div>
+<div class="checks"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Check yourself</span></div><div class="check" id="population-sample-q1" data-qid="population-sample-q1"><p class="q">A pollster asks 1,000 voters and finds 52% support a policy. Name the population, the sample, the parameter and the statistic.</p><details><summary>Show answer</summary><div><p>Population: all voters. Sample: the 1,000 voters asked. Parameter: the true share of all voters who support the policy (unknown). Statistic: 52%, the share in the sample, used to estimate the parameter <span class="src" title="lecture-05-sampling.pdf">S1 p.2</span>.</p></div></details><div class="rate" role="group" aria-label="How did you do?"><span class="lbl">How did it go?</span><button type="button" data-r="got" aria-pressed="false">Got it</button><button type="button" data-r="shaky" aria-pressed="false">Shaky</button><button type="button" data-r="missed" aria-pressed="false">Missed</button></div></div><div class="check" id="population-sample-q2" data-qid="population-sample-q2"><p class="q">Why would a second, equally careful poll of 1,000 voters probably not give exactly 52%?</p><details><summary>Show answer</summary><div><p>Because of sampling variability: the second poll contains different people, so its statistic differs even though nothing went wrong <span class="src" title="lecture-05-sampling.pdf">S1 p.2</span>.</p></div></details><div class="rate" role="group" aria-label="How did you do?"><span class="lbl">How did it go?</span><button type="button" data-r="got" aria-pressed="false">Got it</button><button type="button" data-r="shaky" aria-pressed="false">Shaky</button><button type="button" data-r="missed" aria-pressed="false">Missed</button></div></div></div>
+</section>
+<section class="sec" id="sampling-distribution" data-sec="1.2"><h3><span class="num">1.2</span>The sampling distribution</h3>
+<aside class="callout c-intuition" data-kind="intuition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-intuition"/></svg><span>Intuition</span><span class="tt">A thought experiment</span></div><div class="callout-b"><p>Your one sample gave one <span class="math raw">$\bar{x}$</span>. Now imagine a thousand classmates each drawing their own random sample of the same size and computing their own <span class="math raw">$\bar{x}$</span>. If you plotted all those means, what shape would the pile make, where would it sit, and how wide would it be? That pile is what the rest of the lecture is about.</p></div></aside>
+<aside class="callout c-definition keep" data-kind="definition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-definition"/></svg><span>Definition</span><span class="tt">Sampling distribution of the sample mean</span></div><div class="callout-b"><p>Draw every possible sample of size <span class="math raw">$n$</span> from the population and compute <span class="math raw">$\bar{x}$</span> for each one. The distribution of those values is the <strong>sampling distribution</strong> of the sample mean <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>.</p></div></aside>
+<p>In words: it is the distribution of the answers you <em>could</em> have got. You never see it directly, because you only ever draw one sample, but it tells you how much to trust the one answer you have.</p>
+<p><strong>Its centre is the truth.</strong> The mean of all those sample means equals the population mean: the mean of <span class="math raw">$\bar{x}$</span> is <span class="math raw">$\mu$</span> <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>. Because of this, <span class="math raw">$\bar{x}$</span> is called an <strong>unbiased estimator</strong> of <span class="math raw">$\mu$</span>: it does not systematically aim too high or too low. Any one sample can miss, in either direction, but the misses cancel out on average.</p>
+<aside class="callout c-formula keep" data-kind="formula"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-formula"/></svg><span>Formula</span><span class="tt">The centre of the sampling distribution</span></div><div class="callout-b"><div class="math-display raw">$$ E(\bar{x}) = \mu $$</div><ul class="formula-parts"><li><span class="sym"><span class="math raw">$E(\bar{x})$</span></span><span>the mean of the sampling distribution, the average of <span class="math raw">$\bar{x}$</span> over all possible samples</span></li><li><span class="sym"><span class="math raw">$\mu$</span></span><span>the population mean</span></li></ul><p class="readaloud">In words: the expected value of the sample mean is the population mean.</p></div></aside>
+<aside class="callout c-example" data-kind="example"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-example"/></svg><span>Worked example</span><span class="tt">Averages of dice</span></div><div class="callout-b"><p>A single fair die shows 1 to 6 with equal chance, so its population mean is <span class="math raw">$\mu = (1+2+3+4+5+6)/6 = 3.5$</span> <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>.</p><ol><li><strong>Samples of size 1.</strong> Each "sample mean" is just one roll, so it can be anything from 1 to 6, each equally likely. The values are spread evenly across the whole range.</li><li><strong>Samples of size 2.</strong> Roll two dice and average them. There are <span class="math raw">$6 \times 6 = 36$</span> equally likely pairs. Only one pair gives a mean of 1 (both ones) and only one gives 6, but six pairs give 3.5: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).</li><li><strong>What changed and what did not.</strong> The averages of two dice still centre on 3.5, but they bunch closer to it than single rolls do <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>. The centre stayed at <span class="math raw">$\mu$</span>; the spread got smaller.</li></ol></div></aside>
+<p>That last observation is the bridge to Chapter 2. Averaging does not move the centre of the sampling distribution; it narrows it. How fast it narrows is exactly what the standard error measures.</p>
+<aside class="callout c-pitfall keep" data-kind="pitfall"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-pitfall"/></svg><span>Common mistake</span><span class="tt">Unbiased does not mean accurate</span></div><div class="callout-b"><p>An unbiased estimator is right <em>on average across many samples</em>. Your single sample can still be far from <span class="math raw">$\mu$</span>. "Unbiased" describes where the sampling distribution is centred, not how close any one result is.</p></div></aside>
+<div class="checks"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Check yourself</span></div><div class="check" id="sampling-distribution-q1" data-qid="sampling-distribution-q1"><p class="q">In your own words, what is the sampling distribution of <span class="math raw">$\bar{x}$</span>, and why can you never observe it directly?</p><details><summary>Show answer</summary><div><p>It is the distribution of the sample means you would get from all possible samples of size <span class="math raw">$n$</span>. You only ever draw one sample, so you see one value from it, never the whole distribution <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>.</p></div></details><div class="rate" role="group" aria-label="How did you do?"><span class="lbl">How did it go?</span><button type="button" data-r="got" aria-pressed="false">Got it</button><button type="button" data-r="shaky" aria-pressed="false">Shaky</button><button type="button" data-r="missed" aria-pressed="false">Missed</button></div></div><div class="check" id="sampling-distribution-q2" data-qid="sampling-distribution-q2"><p class="q">What does it mean that <span class="math raw">$\bar{x}$</span> is an unbiased estimator of <span class="math raw">$\mu$</span>?</p><details><summary>Show answer</summary><div><p>The mean of its sampling distribution equals <span class="math raw">$\mu$</span>, so it neither overestimates nor underestimates on average, even though individual samples miss <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>.</p></div></details><div class="rate" role="group" aria-label="How did you do?"><span class="lbl">How did it go?</span><button type="button" data-r="got" aria-pressed="false">Got it</button><button type="button" data-r="shaky" aria-pressed="false">Shaky</button><button type="button" data-r="missed" aria-pressed="false">Missed</button></div></div></div>
+<div class="checks"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Quick quiz</span></div><div class="check quiz" id="sampling-distribution-q3" data-qid="sampling-distribution-q3"><p class="q">You average 2 dice many times and plot the averages. Compared with single rolls, the averages are</p><ul class="opts"><li><button type="button"><span class="k">A</span><span>centred higher than 3.5, because there are more dice</span></button></li><li><button type="button" data-right><span class="k">B</span><span>centred at 3.5, but bunched more tightly around it</span></button></li><li><button type="button"><span class="k">C</span><span>spread evenly from 1 to 6, like single rolls</span></button></li></ul><p class="verdict" aria-live="polite"></p><details><summary>Answer and why</summary><div><p><strong>Answer: B.</strong></p><p>Averaging leaves the centre at <span class="math raw">$\mu = 3.5$</span> and shrinks the spread <span class="src" title="lecture-05-sampling.pdf">S1 p.3</span>. The first option confuses the size of the sample with its centre; the third describes samples of size 1.</p></div></details></div></div>
+<div class="wide"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-cards"/></svg><span>Chapter 1 flashcards</span></div><div class="cards"><button type="button" class="card" aria-expanded="false"><span class="front">Population</span><span class="back">the whole group you want to learn about</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Sample</span><span class="back">the part of the population you actually measure</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Parameter</span><span class="back">a number describing the population, such as the population mean μ</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Statistic</span><span class="back">a number computed from a sample, such as the sample mean x̄, used to estimate a parameter</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Sampling variability</span><span class="back">different samples give different values of the same statistic</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Sampling distribution</span><span class="back">the distribution of a statistic over all possible samples of size n</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Unbiased estimator</span><span class="back">a statistic whose sampling distribution is centred on the parameter</span><span class="hint">Tap to reveal</span></button></div></div>
+</section>
+</section>
+<section class="chapter" id="the-standard-error"><h2><span class="num">2</span>The standard error</h2>
+<p>Chapter 1 showed that sample means centre on <span class="math raw">$\mu$</span> and bunch closer to it as samples grow. This chapter puts a number on that bunching, describes the shape of the pile, and turns both into a practical statement about how far one sample mean is likely to be from the truth.</p>
+<section class="sec" id="standard-error" data-sec="2.1"><h3><span class="num">2.1</span>How far a sample mean typically misses</h3>
+<aside class="callout c-intuition" data-kind="intuition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-intuition"/></svg><span>Intuition</span><span class="tt">Why spread is the useful number</span></div><div class="callout-b"><p>Knowing that <span class="math raw">$\bar{x}$</span> is right on average is cold comfort when you only have one sample. What you need is the typical size of the miss. That is the spread of the sampling distribution, and it has its own name <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>.</p></div></aside>
+<aside class="callout c-definition keep" data-kind="definition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-definition"/></svg><span>Definition</span><span class="tt">Standard error</span></div><div class="callout-b"><p>The <strong>standard error</strong> (SE) of the sample mean is the standard deviation of its sampling distribution: the typical distance between a sample mean and the population mean <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>.</p></div></aside>
+<aside class="callout c-formula keep" data-kind="formula"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-formula"/></svg><span>Formula</span><span class="tt">Standard error of the mean</span></div><div class="callout-b"><div class="math-display raw">$$ SE = \frac{\sigma}{\sqrt{n}} $$</div><ul class="formula-parts"><li><span class="sym"><span class="math raw">$SE$</span></span><span>standard error of <span class="math raw">$\bar{x}$</span>, in the units of the data</span></li><li><span class="sym"><span class="math raw">$\sigma$</span></span><span>standard deviation of the population (how spread out individuals are)</span></li><li><span class="sym"><span class="math raw">$n$</span></span><span>sample size</span></li></ul><p class="readaloud">In words: the standard error is the population standard deviation divided by the square root of the sample size.</p></div></aside>
+<p>Two forces set the standard error. More variable individuals (larger <span class="math raw">$\sigma$</span>) make sample means more variable too. Larger samples (larger <span class="math raw">$n$</span>) average more of that variation away. The square root is the surprise: because of it, <strong>quadrupling the sample size only halves the standard error</strong> <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>. Precision is expensive; to cut the typical miss by a factor of 10 you need 100 times as much data.</p>
+<div class="stepper wide"><div class="stepper-h"><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg><span>Worked example: σ = 12</span><span class="count"></span></div><ol class="steps"><li>Take the case in the lecture: <span class="math raw">$\sigma = 12$</span> and <span class="math raw">$n = 36$</span> <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>.<span class="why">Why: the formula needs only these two numbers.</span></li><li>Compute <span class="math raw">$\sqrt{36} = 6$</span>, so <span class="math raw">$SE = 12/6 = 2$</span>.</li><li>Quadruple the sample to <span class="math raw">$n = 144$</span>: <span class="math raw">$\sqrt{144} = 12$</span>, so <span class="math raw">$SE = 12/12 = 1$</span> <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>.<span class="why">Why: four times the data, half the standard error, exactly as the square root predicts.</span></li></ol><div class="stepper-ctl"><button type="button" class="btn-s" data-act="prev">Back</button><button type="button" class="btn-s primary" data-act="next">Next step</button><button type="button" class="btn-s" data-act="all">Show all steps</button></div></div>
+<figure class="fig wide keep" id="fig-1"><div class="fig-body"><svg viewBox="0 0 680 250" role="img" aria-labelledby="se1t se1d">
+  <title id="se1t">Sampling distributions for n = 4 and n = 36</title>
+  <desc id="se1d">Two curves centred on the same population mean. The curve for n = 36 is three times narrower and taller than the curve for n = 4, because the standard error falls by the square root of 9.</desc>
+  <path d="M40 210H640" class="stroke-muted" stroke-width="1" fill="none"/>
+  <path d="M340 40V214" class="stroke-muted" stroke-width="1" stroke-dasharray="4 4" fill="none"/>
+  <path d="M40 210C200 210 260 158 340 158S480 210 640 210" class="stroke" stroke-width="1.5" fill="none"/>
+  <path d="M220 210C300 210 310 54 340 54S380 210 460 210" class="stroke-accent" stroke-width="2.5" fill="none"/>
+  <text x="340" y="234" text-anchor="middle" class="t">μ</text>
+  <text x="520" y="180" class="t-muted">n = 4: wide</text>
+  <text x="372" y="70" class="t-accent">n = 36: SE three times smaller</text>
+</svg></div><figcaption><span class="fl">Figure 1.</span>Larger samples pile their means more tightly around μ; the centre does not move.</figcaption></figure>
+<p>The lecture's histograms show the same thing with simulated samples of size 4 and 36 <span class="src" title="lecture-05-sampling.pdf">S1 p.6</span>: both piles sit over the same centre, and the <span class="math raw">$n = 36$</span> pile is about a third as wide, since <span class="math raw">$\sqrt{36}/\sqrt{4} = 3$</span>.</p>
+<div class="checks"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Check yourself</span></div><div class="check" id="standard-error-q1" data-qid="standard-error-q1"><p class="q">A population has <span class="math raw">$\sigma = 20$</span>. What is the SE for <span class="math raw">$n = 25$</span>, and what sample size gives SE = 2?</p><details><summary>Show answer</summary><div><p><span class="math raw">$SE = 20/\sqrt{25} = 4$</span>. For SE = 2 you need <span class="math raw">$\sqrt{n} = 10$</span>, so <span class="math raw">$n = 100$</span>: four times the data to halve the SE <span class="src" title="lecture-05-sampling.pdf">S1 p.4</span>.</p></div></details><div class="rate" role="group" aria-label="How did you do?"><span class="lbl">How did it go?</span><button type="button" data-r="got" aria-pressed="false">Got it</button><button type="button" data-r="shaky" aria-pressed="false">Shaky</button><button type="button" data-r="missed" aria-pressed="false">Missed</button></div></div></div>
+</section>
+<section class="sec" id="clt" data-sec="2.2"><h3><span class="num">2.2</span>The shape: the central limit theorem</h3>
+<aside class="callout c-intuition" data-kind="intuition"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-intuition"/></svg><span>Intuition</span><span class="tt">Why the shape matters</span></div><div class="callout-b"><p>Spread tells you the typical miss; shape tells you how likely a big miss is. If the pile of sample means is bell-shaped, the normal curve gives those chances directly.</p></div></aside>
+<aside class="callout c-definition keep" data-kind="theorem"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-definition"/></svg><span>Theorem</span><span class="tt">Central limit theorem</span></div><div class="callout-b"><p>For large samples, the sampling distribution of <span class="math raw">$\bar{x}$</span> is approximately normal, whatever the shape of the population <span class="src" title="lecture-05-sampling.pdf">S1 p.5</span>.</p></div></aside>
+<p>In words: even if individual values are lopsided (incomes, waiting times), their averages come out bell-shaped once samples are big enough. A common rule of thumb is <span class="math raw">$n \ge 30$</span>, but strongly skewed populations need more <span class="src" title="lecture-05-sampling.pdf">S1 p.5</span>. Treat 30 as a starting point, not a law.</p>
+<aside class="callout c-formula keep" data-kind="formula"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-formula"/></svg><span>Formula</span><span class="tt">The 95% band</span></div><div class="callout-b"><div class="math-display raw">$$ \mu \pm 1.96 \, SE $$</div><ul class="formula-parts"><li><span class="sym"><span class="math raw">$\mu$</span></span><span>population mean, the centre of the sampling distribution</span></li><li><span class="sym"><span class="math raw">$1.96$</span></span><span>the normal-curve multiplier that captures the middle 95%</span></li><li><span class="sym"><span class="math raw">$SE$</span></span><span>standard error, <span class="math raw">$\sigma/\sqrt{n}$</span></span></li></ul><p class="readaloud">In words: about 95% of sample means fall within 1.96 standard errors of the population mean.</p></div></aside>
+<p>With <span class="math raw">$\sigma = 12$</span> and <span class="math raw">$n = 36$</span> (SE = 2), about 95% of sample means land within <span class="math raw">$1.96 \times 2 = 3.92$</span> of <span class="math raw">$\mu$</span> <span class="src" title="lecture-05-sampling.pdf">S1 p.4-5</span>. That is the seed of the confidence interval.</p>
+<div class="compare wide"><div class="bad"><div class="cmp-h"><svg class="ico" aria-hidden="true"><use href="#i-bad"/></svg>Standard deviation</div><p>The standard deviation describes how spread out <strong>individual values</strong> are in the data.</p></div><div class="good"><div class="cmp-h"><svg class="ico" aria-hidden="true"><use href="#i-good"/></svg>Standard error</div><p>The standard error describes how spread out <strong>sample means</strong> are from sample to sample. It shrinks as <span class="math raw">$n$</span> grows; the SD does not <span class="src" title="lecture-05-sampling.pdf">S1 p.6</span>.</p></div></div>
+<aside class="callout c-pitfall keep" data-kind="pitfall"><div class="callout-h"><svg class="ico" aria-hidden="true"><use href="#i-pitfall"/></svg><span>Common mistake</span><span class="tt">A bigger sample does not remove bias</span></div><div class="callout-b"><p>A larger sample reduces random error only <span class="src" title="lecture-05-sampling.pdf">S1 p.6</span>. If the way you sample is skewed (only asking students in the library), a bigger sample gives a more precise estimate of the wrong number.</p></div></aside>
+<div class="checks"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Quick quiz</span></div><div class="check quiz" id="clt-q1" data-qid="clt-q1"><p class="q">A survey asks 10,000 people who chose to click an online link. Compared with 500 random people, the big survey is</p><ul class="opts"><li><button type="button"><span class="k">A</span><span>more trustworthy, because its SE is much smaller</span></button></li><li><button type="button" data-right><span class="k">B</span><span>more precise but possibly biased, because size does not fix how people were selected</span></button></li><li><button type="button"><span class="k">C</span><span>unbiased, because the central limit theorem applies</span></button></li></ul><p class="verdict" aria-live="polite"></p><details><summary>Answer and why</summary><div><p><strong>Answer: B.</strong></p><p>Large <span class="math raw">$n$</span> shrinks random error, not bias <span class="src" title="lecture-05-sampling.pdf">S1 p.6</span>. The first option confuses precision with accuracy; the third misreads the CLT, which is about shape, not bias.</p></div></details></div></div>
+<div class="wide"><div class="checks-h"><svg class="ico" aria-hidden="true"><use href="#i-cards"/></svg><span>Chapter 2 flashcards</span></div><div class="cards"><button type="button" class="card" aria-expanded="false"><span class="front">Standard error</span><span class="back">the SD of the sampling distribution of x̄: σ/√n</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Quadruple n</span><span class="back">halves the standard error</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">Central limit theorem</span><span class="back">for large n, x̄ is approximately normal whatever the population's shape</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">95% band</span><span class="back">about 95% of sample means lie within 1.96 SE of μ</span><span class="hint">Tap to reveal</span></button><button type="button" class="card" aria-expanded="false"><span class="front">SE vs SD</span><span class="back">SD = spread of individuals; SE = spread of sample means</span><span class="hint">Tap to reveal</span></button></div></div>
+</section>
+</section>
+<section class="chapter" id="sources"><h2>Sources</h2><p>Every chip like <span class="src">S1 p.4</span> points to a page of these files. Text marked <em>Beyond the source</em> was added to explain, and is not in the original material.</p><ul class="sources"><li><span class="src">S1</span> lecture-05-sampling.pdf (6 pages)</li></ul></section>
+      <footer class="foot">Built 2026-11-28.</footer>
+    </article>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'sg-sampling-distributions-and-the-standard-';
+  var root = document.documentElement;
+  function get(k, d) { try { var v = localStorage.getItem(KEY + ':' + k); return v === null ? d : v; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(KEY + ':' + k, v); } catch (e) {} }
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+
+  /* theme */
+  var themeBtn = $('#themeBtn');
+  function paintThemeIcon() { var d = root.getAttribute('data-theme') === 'dark'; themeBtn.querySelector('use').setAttribute('href', d ? '#i-sun' : '#i-moon'); }
+  themeBtn.addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t); set('theme', t); paintThemeIcon(); renderMermaid();
+  });
+  paintThemeIcon();
+
+  /* reading mode: skim / read / full */
+  function setMode(m) {
+    document.body.classList.toggle('mode-skim', m === 'skim');
+    $$('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
+    $$('details.deep').forEach(function (d) { if (m === 'full') d.open = true; else if (m === 'read' && d.hasAttribute('data-auto')) d.open = false; if (m === 'full') d.setAttribute('data-auto', ''); });
+    $$('.stepper').forEach(function (s) { if (m === 'full') showAllSteps(s, true); });
+    set('mode', m);
+  }
+  $$('.seg button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
+
+  /* print expands everything */
+  $('#printBtn').addEventListener('click', function () { window.print(); });
+  window.addEventListener('beforeprint', function () { $$('details').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : '0'); d.open = true; }); });
+  window.addEventListener('afterprint', function () { $$('details[data-was]').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; d.removeAttribute('data-was'); }); });
+
+  /* table of contents: mobile drawer, filter, scroll spy */
+  var toc = $('#toc'), menuBtn = $('#menuBtn');
+  menuBtn.addEventListener('click', function () { var o = toc.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(o)); });
+  $$('#toc a').forEach(function (a) { a.addEventListener('click', function () { toc.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { toc.classList.remove('open'); drawer.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); reviewBtn.setAttribute('aria-expanded', 'false'); } });
+  $('#tocFilter').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    $$('#toc li').forEach(function (li) { li.style.display = !q || li.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none'; });
+  });
+  var links = {}; $$('#toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var current = null;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && links[en.target.id]) {
+          if (current) current.classList.remove('active');
+          current = links[en.target.id]; current.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    $$('.chapter[id], .sec[id]').forEach(function (s) { io.observe(s); });
+  }
+  var bar = $('#progress');
+  function onScroll() { var h = document.documentElement; var max = h.scrollHeight - h.clientHeight; bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%'; }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* steppers: one step at a time, or all */
+  function showAllSteps(s, all) {
+    var items = $$('ol.steps > li', s);
+    s.setAttribute('data-mode', all ? 'all' : 'step');
+    var allBtn = $('[data-act="all"]', s); if (allBtn) allBtn.textContent = all ? 'One step at a time' : 'Show all steps';
+    if (all) items.forEach(function (li) { li.classList.add('shown'); });
+    update(s);
+  }
+  function update(s) {
+    var items = $$('ol.steps > li', s), shown = items.filter(function (li) { return li.classList.contains('shown'); }).length;
+    var cnt = $('.count', s); if (cnt) cnt.textContent = (s.getAttribute('data-mode') === 'all' ? items.length : shown) + ' / ' + items.length;
+    var nx = $('[data-act="next"]', s), pv = $('[data-act="prev"]', s);
+    if (nx) nx.disabled = s.getAttribute('data-mode') === 'all' || shown >= items.length;
+    if (pv) pv.disabled = s.getAttribute('data-mode') === 'all' || shown <= 1;
+  }
+  $$('.stepper').forEach(function (s) {
+    var items = $$('ol.steps > li', s); if (!items.length) return;
+    s.setAttribute('data-mode', 'step'); items[0].classList.add('shown');
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]'); if (!b) return;
+      var act = b.getAttribute('data-act'), shown = items.filter(function (li) { return li.classList.contains('shown'); });
+      if (act === 'next' && shown.length < items.length) items[shown.length].classList.add('shown');
+      if (act === 'prev' && shown.length > 1) shown[shown.length - 1].classList.remove('shown');
+      if (act === 'all') showAllSteps(s, s.getAttribute('data-mode') !== 'all');
+      update(s);
+    });
+    update(s);
+  });
+
+  /* self-check ratings and the review list */
+  var marks = {}; try { marks = JSON.parse(get('marks', '{}')) || {}; } catch (e) { marks = {}; }
+  var drawer = $('#drawer'), reviewBtn = $('#reviewBtn');
+  function saveMarks() { set('marks', JSON.stringify(marks)); paintMarks(); }
+  function paintMarks() {
+    $$('.check[data-qid]').forEach(function (c) {
+      var r = marks[c.getAttribute('data-qid')];
+      $$('.rate button', c).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-r') === r)); });
+    });
+    var list = $('#reviewList'); list.innerHTML = '';
+    var n = 0;
+    $$('.check[data-qid]').forEach(function (c) {
+      var r = marks[c.getAttribute('data-qid')];
+      if (r === 'shaky' || r === 'missed') {
+        n++;
+        var li = document.createElement('li'), a = document.createElement('a'), p = document.createElement('span');
+        p.className = 'pill ' + r; p.textContent = r === 'shaky' ? 'Shaky' : 'Missed';
+        a.href = '#' + c.id; a.textContent = (c.querySelector('.q') || c).textContent.slice(0, 120);
+        li.appendChild(p); li.appendChild(a); list.appendChild(li);
+      }
+    });
+    if (!n) { var li = document.createElement('li'); li.textContent = 'Nothing yet. Rate your self-checks as you go.'; li.style.listStyle = 'none'; list.appendChild(li); }
+    var badge = $('#reviewCount'); badge.textContent = String(n); badge.classList.toggle('on', n > 0);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.rate button'); if (!b) return;
+    var c = b.closest('.check'); var q = c.getAttribute('data-qid'); var r = b.getAttribute('data-r');
+    if (marks[q] === r) delete marks[q]; else marks[q] = r;
+    saveMarks();
+  });
+  reviewBtn.addEventListener('click', function () { var o = drawer.classList.toggle('open'); reviewBtn.setAttribute('aria-expanded', String(o)); });
+  $('#resetBtn').addEventListener('click', function () { marks = {}; saveMarks(); });
+  paintMarks();
+
+  /* multiple-choice quizzes: answer, see the verdict and the why */
+  $$('.quiz').forEach(function (qz) {
+    qz.addEventListener('click', function (e) {
+      var b = e.target.closest('.opts button'); if (!b) return;
+      var right = b.hasAttribute('data-right');
+      $$('.opts button', qz).forEach(function (o) { o.classList.remove('right', 'wrong'); });
+      b.classList.add(right ? 'right' : 'wrong');
+      if (!right) { var r = $('.opts button[data-right]', qz); if (r) r.classList.add('right'); }
+      var v = $('.verdict', qz); v.className = 'verdict ' + (right ? 'right' : 'wrong'); v.textContent = right ? 'Correct.' : 'Not quite. The correct option is highlighted.';
+      var d = $('details', qz); if (d) d.open = true;
+      var c = qz.closest('.check'); if (c && !marks[c.getAttribute('data-qid')]) { marks[c.getAttribute('data-qid')] = right ? 'got' : 'missed'; saveMarks(); }
+    });
+  });
+
+  /* flashcards flip */
+  document.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c) { c.classList.toggle('flipped'); c.setAttribute('aria-expanded', String(c.classList.contains('flipped'))); } });
+
+  /* Anki export: every flashcard plus every self-check */
+  $('#ankiBtn').addEventListener('click', function () {
+    var rows = [];
+    function clean(s) { return (s || '').replace(/\s+/g, ' ').replace(/\t/g, ' ').trim(); }
+    $$('.card').forEach(function (c) { rows.push(clean($('.front', c).textContent) + '\t' + clean($('.back', c).textContent)); });
+    $$('.check:not(.quiz)').forEach(function (c) { var a = $('details > div', c); rows.push(clean($('.q', c).textContent) + '\t' + clean(a ? a.textContent : '')); });
+    var blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (document.title || 'study-guide').replace(/[^\w\- ]+/g, '').trim() + ' - flashcards.tsv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  /* copy buttons on code */
+  $$('pre > code').forEach(function (code) {
+    var pre = code.parentNode; if (pre.classList.contains('mermaid')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); }); });
+    pre.appendChild(b);
+  });
+
+  /* optional renderers (only loaded when the guide uses them) */
+  function renderMath() {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(document.getElementById('content'), {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }, { left: '$', right: '$', display: false }],
+        throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      });
+      $$('.math.raw, .math-display.raw').forEach(function (m) { m.classList.remove('raw'); });
+    }
+  }
+  var mermaidSrc = [];
+  function renderMermaid() {
+    if (!window.mermaid) return;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var nodes = $$('pre.mermaid');
+    if (!mermaidSrc.length) nodes.forEach(function (n) { mermaidSrc.push(n.textContent); });
+    nodes.forEach(function (n, i) { n.removeAttribute('data-processed'); n.innerHTML = ''; n.textContent = mermaidSrc[i]; });
+    try { window.mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: 'inherit' }); window.mermaid.run({ nodes: nodes }); } catch (e) {}
+  }
+  window.addEventListener('load', function () { renderMath(); renderMermaid(); });
+
+  setMode(get('mode', 'read'));
+})();
+</script>
+</body>
+</html>
