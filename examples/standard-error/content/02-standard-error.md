@@ -1,4 +1,8 @@
-# The standard error
+# The standard error {tag="Chapter 2 · Slides 4-6"}
+
+:::tagline
+"Four times the data buys you only half the error."
+:::
 
 Chapter 1 showed that sample means centre on $\mu$ and bunch closer to it as samples grow.
 This chapter puts a number on that bunching, describes the shape of the pile, and turns both
@@ -27,9 +31,13 @@ Read aloud: the standard error is the population standard deviation divided by t
 
 Two forces set the standard error. More variable individuals (larger $\sigma$) make sample
 means more variable too. Larger samples (larger $n$) average more of that variation away. The
-square root is the surprise: because of it, **quadrupling the sample size only halves the
-standard error** [[S1 p.4]]. Precision is expensive; to cut the typical miss by a factor of
+square root is the surprise: because of it, [quadrupling the sample size only halves the
+standard error]{.pink} [[S1 p.4]]. Precision is expensive; to cut the typical miss by a factor of
 10 you need 100 times as much data.
+
+:::tr
+**Standard error (SE = σ/√n):** এটি বলে একটি sample mean সাধারণত μ থেকে কতটা দূরে থাকে। σ বড় হলে SE বড় হয়; n বড় হলে SE ছোট হয়। কিন্তু √n থাকার কারণে sample size ৪ গুণ করলে SE মাত্র অর্ধেক হয়, আর ভুল ১০ ভাগের ১ ভাগ করতে ১০০ গুণ বেশি ডেটা লাগে।
+:::
 
 :::steps Worked example: σ = 12
 1. Take the case in the lecture: $\sigma = 12$ and $n = 36$ [[S1 p.4]].
@@ -57,6 +65,18 @@ The lecture's histograms show the same thing with simulated samples of size 4 an
 both piles sit over the same centre, and the $n = 36$ pile is about a third as wide, since
 $\sqrt{36}/\sqrt{4} = 3$.
 
+:::tabs Same population, three sample sizes (σ = 12)
++++ n = 4
+$SE = 12/\sqrt{4} = 6$. A single sample mean typically lands about 6 units from $\mu$; misses of
+12 (two standard errors) are not rare.
++++ n = 36
+$SE = 12/\sqrt{36} = 2$ [[S1 p.4]]. Nine times the data of $n = 4$, so the typical miss is a
+third as large ($\sqrt9 = 3$).
++++ n = 144
+$SE = 12/\sqrt{144} = 1$ [[S1 p.4]]. Four times the data of $n = 36$ halves the typical miss
+again: from 2 to 1.
+:::
+
 :::check
 Q: A population has $\sigma = 20$. What is the SE for $n = 25$, and what sample size gives SE = 2?
 A: $SE = 20/\sqrt{25} = 4$. For SE = 2 you need $\sqrt{n} = 10$, so $n = 100$: four times the data to halve the SE [[S1 p.4]].
@@ -78,6 +98,10 @@ In words: even if individual values are lopsided (incomes, waiting times), their
 come out bell-shaped once samples are big enough. A common rule of thumb is $n \ge 30$, but
 strongly skewed populations need more [[S1 p.5]]. Treat 30 as a starting point, not a law.
 
+:::tr
+**Central limit theorem:** population-এর আকৃতি যেমনই হোক (বাঁকা বা অসমান), sample বড় হলে sample mean-গুলোর distribution প্রায় normal (bell-shaped) হয়। সাধারণ নিয়ম n ≥ 30, তবে খুব skewed population-এ আরও বড় sample লাগে। ৩০ সংখ্যাটিকে শুরুর বিন্দু হিসেবে ধরুন, কঠোর আইন হিসেবে নয়।
+:::
+
 :::formula The 95% band
 $$ \mu \pm 1.96 \, SE $$
 - $\mu$: population mean, the centre of the sampling distribution
@@ -88,6 +112,21 @@ Read aloud: about 95% of sample means fall within 1.96 standard errors of the po
 
 With $\sigma = 12$ and $n = 36$ (SE = 2), about 95% of sample means land within
 $1.96 \times 2 = 3.92$ of $\mu$ [[S1 p.4-5]]. That is the seed of the confidence interval.
+
+:::tr
+**৯৫% ব্যান্ড:** σ = 12 এবং n = 36 হলে SE = 2, তাই প্রায় ৯৫% sample mean μ থেকে 1.96 × 2 = 3.92-এর মধ্যে থাকে। এখান থেকেই confidence interval-এর ধারণা আসে।
+:::
+
+:::panels Three numbers students mix up
+#### Standard deviation (SD)
+Spread of **individual values** in the data. Does not shrink as you collect more data.
++++
+#### Standard error (SE)
+Spread of **sample means** across samples: $\sigma/\sqrt{n}$. Shrinks as $n$ grows [[S1 p.4]].
++++
+#### Bias
+A **systematic** miss from how you sampled. A bigger $n$ does not shrink it [[S1 p.6]].
+:::
 
 :::contrast Standard deviation | Standard error
 The standard deviation describes how spread out **individual values** are in the data.

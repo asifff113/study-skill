@@ -55,7 +55,14 @@ CALLOUTS = {
     'extra': ('Beyond the source', 'extra', 'extra', False),
 }
 CONTAINERS = {'deep', 'proof', 'derivation', 'compare', 'contrast', 'steps', 'check', 'quiz',
-              'cards', 'glossary', 'figure'}
+              'cards', 'glossary', 'figure', 'tr', 'panels', 'tabs', 'chain', 'tagline'}
+HL_COLORS = ('yellow', 'blue', 'green', 'pink', 'purple', 'orange')
+WEB_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hind+Siliguri:wght@400;500;600;700'
+             '&family=Inter:wght@400;500;600;700&display=swap">')
+LANG_LABELS = {'en': 'English', 'bn': 'বাংলা', 'hi': 'हिन्दी', 'ur': 'اردو', 'ar': 'العربية', 'es': 'Español', 'fr': 'Français',
+               'de': 'Deutsch', 'zh': '中文', 'zh-cn': '中文', 'ja': '日本語', 'ko': '한국어', 'pt': 'Português', 'id': 'Bahasa',
+               'tr': 'Türkçe', 'ru': 'Русский', 'ta': 'தமிழ்', 'ne': 'नेपाली', 'vi': 'Tiếng Việt'}
 
 INLINE_TAGS = re.compile(r'</?(?:sub|sup|kbd|mark|abbr|br|span|u|s|small|em|strong|b|i|code|var|wbr|q|cite|dfn|time)(?:\s[^<>]*)?/?>', re.I)
 RAW_BLOCK = re.compile(r'^<(?:/?)(?:div|svg|figure|table|details|section|aside|p|img|iframe|video|audio|canvas|picture|dl|ol|ul|blockquote|form|math|style|hr|br|h[1-6]|center|nav)\b', re.I)
@@ -111,6 +118,9 @@ class Ctx:
         self.file = ''
         self.numbered = True
         self.ch_numbered = True
+        self.tr_lang = ''        # second language code, e.g. "bn"
+        self.tr_label = ''
+        self.tr_used = False
 
     def uid(self, base):
         base = slugify(base)
@@ -151,7 +161,8 @@ class Ctx:
             self.toc.append((lvl, sid, num, th))
             self.sections.append({'id': sid, 'number': num, 'title': html.unescape(strip_tags(th)).strip(),
                                   'level': lvl, 'file': self.file})
-        return {'lvl': lvl, 'id': sid, 'num': num, 'html': th, 'classes': attrs['classes']}
+        tag = inline(attrs['kv']['tag'], self) if attrs['kv'].get('tag') else ''
+        return {'lvl': lvl, 'id': sid, 'num': num, 'html': th, 'classes': attrs['classes'], 'tag': tag}
 
 
 # ---------------------------------------------------------------- inline
@@ -188,6 +199,15 @@ def inline(text, ctx):
         alt, src = m.group(1), m.group(2)
         return keep('<img src="%s" alt="%s" loading="lazy">' % (esc_attr(src), esc_attr(alt)))
     text = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)', img, text)
+
+    # coloured highlighter: [key term]{.blue}
+    def hl(m):
+        col = m.group(2).lower()
+        if col not in HL_COLORS:
+            ctx.warn('unknown highlight colour .%s (use %s)' % (col, ', '.join(HL_COLORS)))
+            col = 'yellow'
+        return keep('<mark class="hl hl-%s">%s</mark>' % (col, inline(m.group(1), ctx)))
+    text = re.sub(r'\[([^\]\[]+)\]\{\.([a-zA-Z]+)\}', hl, text)
 
     def link(m):
         label, href = m.group(1), m.group(2)
@@ -361,7 +381,17 @@ def parse_blocks(lines, ctx, nested=False):
             if j is None:
                 ctx.warn('unclosed directive :::%s (add a line with ::: to close it)' % m.group(1))
                 j = n
-            out.append(('dir', render_directive(m.group(1).lower(), m.group(2).strip(), lines[i + 1:j], ctx)))
+            name = m.group(1).lower()
+            if name in ('tr', 'translation') or (ctx.tr_lang and name == ctx.tr_lang.lower()):
+                # translation of the blocks just above it: tag them so "second language only" can hide them
+                for k in range(len(out) - 1, -1, -1):
+                    kind = out[k][0]
+                    if kind not in ('p', 'list', 'quote'):
+                        break
+                    out[k] = (kind, re.sub(r'^<(\w+)', r'<\1 data-tr', out[k][1], count=1))
+                out.append(('tr', render_translation(m.group(2).strip(), lines[i + 1:j], ctx)))
+            else:
+                out.append(('dir', render_directive(name, m.group(2).strip(), lines[i + 1:j], ctx)))
             i = j + 1
             continue
 
@@ -436,9 +466,13 @@ def parse_blocks(lines, ctx, nested=False):
 
 def split_attrs(txt):
     m = ATTR_RE.search(txt)
-    attrs = {'id': None, 'classes': [], 'unnumbered': False}
+    attrs = {'id': None, 'classes': [], 'unnumbered': False, 'kv': {}}
     if m:
-        for tok in m.group(1).split():
+        inner = m.group(1)
+        for k, v in re.findall(r'([\w-]+)="([^"]*)"', inner):
+            attrs['kv'][k] = v
+        inner = re.sub(r'[\w-]+="[^"]*"', ' ', inner)
+        for tok in inner.split():
             if tok.startswith('#'):
                 attrs['id'] = tok[1:]
             elif tok.startswith('.'):
@@ -551,6 +585,40 @@ def render_directive(name, args, body, ctx):
                         for a, b in pairs)
         return '<div class="wide">%s<div class="cards">%s</div></div>' % (head, cards)
 
+    if name == 'panels':
+        parts = split_parts(body, r'^\+\+\+\s*$')
+        if not 2 <= len(parts) <= 5:
+            ctx.warn(':::panels is for 2-5 parallel peers separated by +++ lines (got %d)' % len(parts))
+        head = '<p class="chain-h">%s</p>' % inline(args, ctx) if args else ''
+        return '%s<div class="panels wide">%s</div>' % (head, ''.join('<div class="panel">%s</div>' % blocks_html(c, ctx) for _, c in parts))
+
+    if name == 'tabs':
+        parts = split_parts(body, r'^\+\+\+\s*(.*)$')
+        if len(parts) < 2:
+            ctx.warn(':::tabs needs at least two views, each starting with "+++ Label"')
+        panes = []
+        for k, (label, c) in enumerate(parts):
+            label = label or 'View %d' % (k + 1)
+            panes.append('<section class="vtab" data-label="%s"><h5 class="vtab-l">%s</h5>%s</section>' % (
+                esc_attr(html.unescape(strip_tags(inline(label, ctx)))), inline(label, ctx), blocks_html(c, ctx)))
+        title = inline(args, ctx) if args else 'Views'
+        return '<div class="vtabs wide"><div class="vtabs-h"><span>%s</span><div class="vtabs-btns" role="tablist"></div></div>%s</div>' % (title, ''.join(panes))
+
+    if name == 'chain':
+        items = []
+        for line in body:
+            s = re.sub(r'^\s*(?:[-*]|\d+[.)])\s+', '', line).strip()
+            if not s:
+                continue
+            a, b = (s.split('::', 1) + [''])[:2]
+            items.append('<li><b>%s</b>%s</li>' % (inline(a.strip(), ctx), inline(b.strip(), ctx)))
+        head = '<p class="chain-h">%s</p>' % inline(args, ctx) if args else ''
+        return '%s<ol class="chain wide keep">%s</ol>' % (head, ''.join(items))
+
+    if name == 'tagline':
+        text = args or ' '.join(x.strip() for x in body if x.strip())
+        return '<p class="tagline">%s</p>' % inline(text, ctx)
+
     if name == 'figure':
         ctx.figs += 1
         ctx.stats['figures'] += 1
@@ -568,6 +636,31 @@ def render_directive(name, args, body, ctx):
     ctx.warn('unknown directive :::%s (rendered as a note)' % name)
     return '<aside class="callout c-note"><div class="callout-h">%s<span>%s</span></div><div class="callout-b">%s</div></aside>' % (
         icon('note'), esc(name.title()), blocks_html(body, ctx))
+
+
+def render_translation(args, body, ctx):
+    ctx.tr_used = True
+    if not any(x.strip() for x in body):
+        ctx.warn(':::tr is empty')
+    lang = ctx.tr_lang or 'und'
+    label = inline(args, ctx) if args else esc(ctx.tr_label or lang)
+    return '<div class="tr-block" lang="%s"><p class="tr-l">%s</p>%s</div>' % (esc_attr(lang), label, blocks_html(body, ctx))
+
+
+def split_parts(body, sep_re):
+    """Split directive body on separator lines; returns [(label, lines)]."""
+    parts, label, cur = [], None, []
+    for line in body:
+        m = re.match(sep_re, line.strip())
+        if m:
+            if cur or label is not None:
+                parts.append((label, cur))
+            label, cur = (m.group(1).strip() if m.groups() else ''), []
+        else:
+            cur.append(line)
+    if cur or label is not None:
+        parts.append((label, cur))
+    return [(l, c) for l, c in parts if l or any(x.strip() for x in c)]
 
 
 def render_formula_body(body, ctx):
@@ -663,7 +756,8 @@ def render_checks(name, args, body, ctx):
             blocks.append('<div class="check" id="%s" data-qid="%s"><p class="q">%s</p><details><summary>Show answer</summary><div>%s</div></details>%s</div>' % (
                 qid, qid, qtext, ans, rate))
     title = inline(args, ctx) if args else ('Quick quiz' if name == 'quiz' else 'Check yourself')
-    return '<div class="checks"><div class="checks-h">%s<span>%s</span></div>%s</div>' % (icon('check'), title, ''.join(blocks))
+    score = '<span class="score" aria-live="polite">Score: 0 / %d</span>' % len(qs) if name == 'quiz' and qs else ''
+    return '<div class="checks"><div class="checks-h">%s<span>%s</span>%s</div>%s</div>' % (icon('check'), title, score, ''.join(blocks))
 
 
 # ---------------------------------------------------------------- document
@@ -682,7 +776,8 @@ def assemble(blocks):
             if h['lvl'] == 1:
                 if open_ch:
                     html_out.append('</section>')
-                html_out.append('<section class="chapter%s" id="%s"><h2>%s%s</h2>' % (cls, h['id'], nh, h['html']))
+                tag = '<p class="chapter-tag keep"><span>%s</span></p>' % h['tag'] if h.get('tag') else ''
+                html_out.append('<section class="chapter%s" id="%s">%s<h2>%s%s</h2>' % (cls, h['id'], tag, nh, h['html']))
                 open_ch = True
             elif h['lvl'] == 2:
                 html_out.append('<section class="sec%s" id="%s" data-sec="%s"><h3>%s%s</h3>' % (cls, h['id'], h['num'], nh, h['html']))
@@ -695,7 +790,7 @@ def assemble(blocks):
             sec_words.setdefault(current, 0)
             continue
         html_out.append(val)
-        if current is not None and kind not in ('raw', 'code', 'mermaid', 'math'):
+        if current is not None and kind not in ('raw', 'code', 'mermaid', 'math', 'tr'):
             sec_words[current] = sec_words.get(current, 0) + word_count(val)
     if open_sec:
         html_out.append('</section>')
@@ -794,7 +889,10 @@ def build(path, out=None, offline=False, quiet=False):
     labels, docs = load_sources(root, meta)
     ctx = Ctx(labels)
     ctx.numbered = str(meta.get('numbered', 'true')).lower() not in ('false', 'no', '0')
-    ctx.ids.update({'content', 'toc', 'drawer', 'sources', 'progress', 'reviewlist'})
+    ctx.ids.update({'content', 'toc', 'drawer', 'sources', 'progress', 'reviewlist', 'chtabs', 'langseg'})
+    lang1 = str(meta.get('language', 'en'))
+    ctx.tr_lang = str(meta.get('second_language', '') or '')
+    ctx.tr_label = meta.get('second_language_label') or LANG_LABELS.get(ctx.tr_lang.lower(), ctx.tr_lang)
     blocks = []
     for fp, t in texts:
         ctx.file = os.path.basename(fp)
@@ -834,15 +932,29 @@ def build(path, out=None, offline=False, quiet=False):
         head_extra.append(KATEX)
     if ctx.mermaid and not offline:
         head_extra.append(MERMAID)
+    palette = meta.get('palette', 'paper')
+    web_fonts = meta.get('web_fonts', palette == 'sketch')
+    if str(web_fonts).lower() in ('true', '1', 'yes') and not offline:
+        head_extra.insert(0, WEB_FONTS)
+    lang_seg = ''
+    if ctx.tr_used:
+        if not ctx.tr_lang:
+            ctx.warn('the guide uses :::tr but study.json has no "second_language" (e.g. "bn")')
+        l1 = meta.get('language_label') or LANG_LABELS.get(lang1.lower(), lang1)
+        lang_seg = ('<div class="seg" id="langSeg" role="group" aria-label="Language">'
+                    '<button type="button" data-lang="both" aria-pressed="true">Both</button>'
+                    '<button type="button" data-lang="primary" aria-pressed="false">%s</button>'
+                    '<button type="button" data-lang="second" aria-pressed="false" lang="%s">%s</button></div>') % (
+            esc(l1), esc_attr(ctx.tr_lang), esc(ctx.tr_label))
+    tabs_on = str(meta.get('chapter_tabs', 'false')).lower() in ('true', '1', 'yes')
     howto = meta.get('howto') or ('Read straight through, or switch to Skim for the skeleton and Full to open every deep dive. '
                                   'Answer each self-check before you reveal it, then rate yourself; anything you mark Shaky or Missed '
                                   'collects in the Review list. Print keeps everything expanded.')
     key = 'sg-' + slugify(title)[:40]
     sub = '<p class="sub">%s</p>' % inline(meta['subtitle'], ctx) if meta.get('subtitle') else ''
     footer = meta.get('footer') or ('Built %s.' % datetime.date.today().isoformat())
-    palette = meta.get('palette', 'paper')
-    if palette not in ('paper', 'slate', 'ink'):
-        ctx.warn('unknown palette "%s"; use paper, slate or ink' % palette)
+    if palette not in ('paper', 'slate', 'ink', 'sketch'):
+        ctx.warn('unknown palette "%s"; use paper, slate, ink or sketch' % palette)
         palette = 'paper'
     fill = {
         '{{LANG}}': esc_attr(str(meta.get('language', 'en'))),
@@ -851,6 +963,8 @@ def build(path, out=None, offline=False, quiet=False):
         '{{STORAGE_KEY}}': key,
         '{{HEAD_EXTRA}}': '\n'.join(head_extra),
         '{{TOC}}': toc,
+        '{{LANG_SEG}}': lang_seg,
+        '{{PAGE_ATTRS}}': ' data-chtabs' if tabs_on else '',
         '{{SUBTITLE}}': sub,
         '{{META}}': ''.join(meta_items),
         '{{HOWTO}}': esc(howto),

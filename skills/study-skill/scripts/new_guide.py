@@ -63,8 +63,10 @@ def main():
     ap.add_argument('--subject', default='')
     ap.add_argument('--level', default='undergraduate')
     ap.add_argument('--depth', default='deep', choices=['quick', 'standard', 'deep'])
-    ap.add_argument('--palette', default='paper', choices=['paper', 'slate', 'ink'])
+    ap.add_argument('--palette', default='paper', choices=['paper', 'slate', 'ink', 'sketch'])
     ap.add_argument('--language', default='en')
+    ap.add_argument('--second-language', default='', help='e.g. bn: write :::tr blocks; readers get a Both / English / বাংলা switch')
+    ap.add_argument('--tabs', action='store_true', help='show one chapter at a time with a tab bar')
     ap.add_argument('--sources', nargs='*', default=[])
     a = ap.parse_args()
 
@@ -78,6 +80,10 @@ def main():
         'sources': 'source/manifest.json', 'min_coverage': 0.9,
         'skip': [],
     }
+    if a.second_language:
+        meta['second_language'] = a.second_language
+    if a.tabs:
+        meta['chapter_tabs'] = True
     with open(mf, 'w', encoding='utf-8') as f:
         json.dump(meta, f, indent=2, ensure_ascii=False)
     with open(os.path.join(a.path, 'plan.md'), 'w', encoding='utf-8') as f:

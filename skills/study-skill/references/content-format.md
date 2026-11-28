@@ -32,8 +32,12 @@ PROJECT/
 | `title`, `subtitle` | shown in the title block and the browser tab |
 | `subject`, `level` | shown under the title; also calibrates nothing automatically, they are for you |
 | `depth` | `deep` / `standard` / `quick`, sets the checker's word floor |
-| `palette` | `paper` (default), `slate` (STEM), `ink` (law, humanities) |
+| `palette` | `paper` (default), `slate` (STEM), `ink` (law, humanities), `sketch` (hand-drawn notebook: every section a bordered card, pastel highlights) |
 | `language` | `en`, `de`, `zh-CN`, ... sets `<html lang>`; write the guide in this language |
+| `second_language` | e.g. `bn`: enables `:::tr` translation blocks and a Both / English / বাংলা switch in the top bar |
+| `second_language_label`, `language_label` | override the switch labels |
+| `chapter_tabs` | `true` shows one chapter at a time with a tab bar (all chapters still print) |
+| `web_fonts` | `true` loads Inter, Caveat and Hind Siliguri from Google Fonts when online (default on for `sketch`; system fonts otherwise) |
 | `skip` | list of `"S1 p.1-3: reason"` strings: pages deliberately not taught |
 | `min_coverage` | share of content pages that must be cited (default 0.9) |
 | `numbered` | `false` to drop chapter/section numbers |
@@ -48,6 +52,8 @@ A single `guide.md` with front matter (`---\ntitle: ...\n---`) also works for sm
 - One concept per `##` section. The checker measures depth per `##` section.
 - `{#custom-id}` sets an anchor; `{-}` makes a chapter or section unnumbered:
   `# Start here {-}`, `## Notation {#notation -}`.
+- `tag="..."` on a chapter adds a pill above its title, for the source range:
+  `# Docker and Kubernetes {tag="Module 3 · Slides 19-26"}`.
 
 ## Inline syntax
 
@@ -56,6 +62,7 @@ A single `guide.md` with front matter (`---\ntitle: ...\n---`) also works for sm
 | `[[S1 p.12]]`, `[[S1 p.12-14]]`, `[[S2 slide 7]]`, `[[S1 p.4, p.9]]` | a source chip; counted for coverage. `S1` is the id from `source/manifest.json`. With one source, `[[p.12]]` also works. |
 | `$E = mc^2$`, `\(x\)` | inline math (KaTeX). Use `\$` for a literal dollar sign |
 | `**bold**`, `*italic*`, `==highlight==`, `~~struck~~`, `` `code` `` | as expected. Bold at most one load-bearing phrase per paragraph |
+| `[Layered]{.yellow}`, `[REST]{.green}` | highlighter in `yellow`, `blue`, `green`, `pink`, `purple`, `orange`. Give each colour one meaning per chapter (for example, one colour per architectural style) and keep it |
 | `[text](https://...)`, `![alt text](figures/x.png)` | links, images (always real alt text) |
 | `<sub>`, `<sup>`, `<kbd>`, `<abbr title="...">` | allowed inline HTML; other tags are escaped |
 
@@ -187,6 +194,80 @@ Allele :: a version of a gene
 
 Cards flip on click and export, with every `:::check`, to an Anki `.tsv` from the Review
 drawer. One idea per card; recall-style fronts.
+
+## Second language (bilingual guides)
+
+Set `"second_language": "bn"` in study.json. Then put a `:::tr` block directly after the
+paragraph(s) it translates (or `:::bn`, the language code works as the directive name):
+
+```
+The standard deviation of the sampling distribution is called the standard error [[S1 p.4]].
+
+:::tr
+**Standard error:** sampling distribution-এর standard deviation-কেই standard error বলে।
+:::
+```
+
+The reader gets a Both / English / বাংলা switch. "Both" shows the translation under the
+English; the second-language mode hides the paragraphs and lists directly above each `:::tr`
+and shows the translation in their place. So translate everything between the previous
+heading or `:::tr` and this one, not just a part of it. Inside a callout, put the `:::tr` as
+its last block. Translations explain the same content, not a shorter version; keep technical
+terms in the original language where students will meet them in exams (code-mixed is fine:
+"sample mean-গুলোর distribution"). Translations do not count toward the depth floor.
+
+## Panels, chains and view tabs
+
+```
+:::panels Three ways to coordinate
+#### Direct
+Both parties online and named (a phone call, RPC).
++++
+#### Mailbox
+Named, but not online at the same time (email).
++++
+#### Event bus
+Anonymous and live (publish-subscribe).
+:::
+```
+
+`:::panels` lays 2-5 *parallel peers* side by side as tinted cards (`+++` separates them).
+Use it only when the items really are peers of the same kind.
+
+```
+:::chain The Kubernetes lifecycle
+Declare :: YAML spec
+Schedule :: pick the best node
+Run :: kubelet starts pods
+Heal :: restart crashed pods
+Scale :: add replicas
+:::
+```
+
+`:::chain` is a row of numbered-looking chips for a short sequence you want remembered at a
+glance (a lifecycle, a pipeline). It summarises; the steps still get explained in prose.
+
+```
+:::tabs Layered style: four variants
++++ Pure layered
+:::figure Each layer calls only the layer directly below.
+<svg>...</svg>
+:::
+A component at layer $L_j$ may only make a downcall to $L_{j-1}$ [[S1 p.4]].
++++ With upcalls
+:::figure ...
+:::
+Upcalls to a higher layer happen only in exceptional cases [[S1 p.4]].
+:::
+```
+
+`:::tabs` is a view switcher: several versions of one picture or case, one on screen at a
+time, every view printed. Each view starts with `+++ Label`. Use it to compare variants of
+one idea (pure vs mixed layering, before vs after, n = 4 vs n = 36), each with its own
+explanation.
+
+`:::tagline` puts one handwritten-style line under a chapter title: the question the
+chapter answers, in a sentence ("How do we organise complex distributed software?").
 
 ## Figures
 

@@ -1,9 +1,9 @@
 {
   "output": "D:\\projects\\study skill\\examples\\standard-error\\dist\\sampling-distributions-and-the-standard-error.html",
   "title": "Sampling Distributions and the Standard Error",
-  "bytes": 73917,
-  "words": 2581,
-  "minutes": 12,
+  "bytes": 97915,
+  "words": 3229,
+  "minutes": 15,
   "depth": "standard",
   "sections": [
     {
@@ -58,12 +58,12 @@
   ],
   "section_words": {
     "start-here": 249,
-    "samples-and-their-statistics": 48,
+    "samples-and-their-statistics": 60,
     "population-sample": 500,
-    "sampling-distribution": 798,
-    "the-standard-error": 51,
-    "standard-error": 451,
-    "clt": 445
+    "sampling-distribution": 833,
+    "the-standard-error": 61,
+    "standard-error": 539,
+    "clt": 508
   },
   "citations": [
     {
@@ -147,6 +147,14 @@
       "text": "S1 p.4"
     },
     {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "standard-error",
+      "text": "S1 p.4"
+    },
+    {
       "section": "clt",
       "text": "S1 p.5"
     },
@@ -157,6 +165,14 @@
     {
       "section": "clt",
       "text": "S1 p.4-5"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.4"
+    },
+    {
+      "section": "clt",
+      "text": "S1 p.6"
     },
     {
       "section": "clt",

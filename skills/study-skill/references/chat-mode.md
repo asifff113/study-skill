@@ -72,6 +72,11 @@ svg{max-width:100%;height:auto}@media print{nav{display:none}details>*{display:b
 ```
 
 Callout markup: `<aside class="callout c-definition"><b>Definition</b><p>...</p></aside>`.
+Bilingual guides: add `.tr{background:#fffbeb;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;padding:8px 14px;margin:-6px 0 16px}`
+to the style and put each translation in `<div class="tr" lang="bn">...</div>` under the
+paragraph it translates. For the sketch look, give sections `border:2px solid var(--ink);
+border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:20px` and the body a dotted
+background (`background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:22px 22px`).
 Self-check: `<p><b>Q.</b> ...</p><details><summary>Show answer</summary><p>...</p></details>`.
 
 ## Chat-mode checklist (instead of check_guide.py)

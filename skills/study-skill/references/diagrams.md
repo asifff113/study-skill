@@ -131,6 +131,14 @@ hard-code hex colours or a dark background.
 </svg>
 ```
 
+More classes for the highlighter look (they follow dark mode too): `fill-hl-yellow`,
+`fill-hl-blue`, `fill-hl-green`, `fill-hl-pink`, `fill-hl-purple`, `fill-hl-orange` for node
+fills; `t-hand` for one handwritten annotation ("Skips N-2!", "Method call"); `flow` on a
+connector path to make its dashes move in the direction of the message (stops under reduced
+motion); `pulse` on the one element a step is about. Colour-code by meaning and keep the same
+colour for the same thing across text highlights, figures and tables in a chapter: if
+`[Event-based]{.green}` in the prose, the event-bus node is `fill-hl-green` too.
+
 Ids inside an SVG must be unique in the whole page: prefix them per figure (`g1t`, `g1a`).
 Escape `<`, `>` and `&` in labels (`&lt;`, `&gt;`, `&amp;`).
 
@@ -157,6 +165,17 @@ the filter to shapes, never to text (displaced text becomes illegible):
 ```
 
 ## Interactive figures
+
+Students learn a lot from three kinds of interaction, in this order of preference:
+
+1. **View switcher** (`:::tabs`): the same diagram in 2-4 variants (pure vs mixed layering,
+   remote access vs upload/download, event bus vs shared data space), each with its own
+   explanation. No custom code needed.
+2. **Step-through** (`:::steps`): a request travelling through the layers, an algorithm
+   trace, a protocol exchange, one step per click.
+3. **Scenario buttons** (custom, in a `:::figure`): "Simulate a pod crash", "Traffic spike",
+   "Send GET / PUT / DELETE": a button changes the picture and a status line says what the
+   system did and why. Worth it for the one or two mechanisms the chapter is about.
 
 The page must teach completely with no interaction (print, PDF, no-JS). Add interaction
 only when acting answers a question the reader has: "what if the rate doubles?" →

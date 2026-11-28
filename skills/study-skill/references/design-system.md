@@ -32,6 +32,16 @@ Choose by subject; every palette has a light and a dark set that the reader togg
 | `paper` (default) | general, biology, economics, mixed courses | book serif | ink blue |
 | `slate` | math, physics, engineering, CS, statistics | clean sans | petrol teal |
 | `ink` | law, history, literature, philosophy | book serif | burgundy |
+| `sketch` | exam prep, visual learners, slide-based courses, "make it beautiful" | clean sans + one handwritten tagline per chapter | highlighter pastels |
+
+**`sketch`, the notebook register.** Dotted paper, every `##` section a white card with a
+2 px ink border, slightly irregular corners and a hard offset shadow; numbered circle badges
+in rotating pastels; callouts as soft tinted cards; highlighter spans; chips and tabs with
+ink borders. Dark mode becomes a chalkboard. It is the look students most often describe as
+"beautiful, with boxes", and it keeps the rules that matter: plain prose inside the cards, one
+meaning per colour, no emoji, every fact in the static page. Choose it when the user asks for
+something visual or beautiful, for exam prep from slides, or when unsure what a student
+wants. Combine it with `chapter_tabs` for slide-module courses.
 
 Colour is semantic: each callout type has one colour everywhere (intuition amber, definition
 accent, formula violet, example green, mistake red, exam orange). Status colours carry status
@@ -73,6 +83,10 @@ Structure must tell the truth about the content.
   `localStorage`, wrapped so the page works without it. Nothing leaves the device.
 - **Review list** gathers self-checks marked Shaky or Missed; **Anki export** downloads
   every flashcard and self-check as a `.tsv`.
+- **Language switch** (only in bilingual guides): Both / first language / second language.
+- **Chapter tabs** (`chapter_tabs`): one chapter on screen; contents links and deep links
+  open the right tab; print shows every chapter.
+- **Quiz score** per `:::quiz` block, counted on the first answer to each question.
 
 ## What the shell refuses to do
 

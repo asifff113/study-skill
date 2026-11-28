@@ -72,11 +72,15 @@ only what you cannot infer, in one message, with a recommended default for each:
 - what to cover (which files or chapters) and the goal (exam? understanding? a project?);
 - the reader's level and what they already know;
 - depth: `deep` (default for "study guide from my PDFs"), `standard`, or `quick`;
-- language of the guide (default: the source's language).
+- language: the guide's language (default: the source's), and whether they want a second
+  language alongside it (for example English + বাংলা). If they mention two languages, set
+  `"second_language"` and write a `:::tr` translation after every explanation.
 
-Never ask about colours, layout or file format. Pick the palette yourself: `paper`
+Never ask about colours, layout or file format. Pick the palette yourself: `sketch` (the
+hand-drawn notebook look: every section a bordered card, pastel highlights; best when the
+student asks for something visual or beautiful, or for exam prep from slides), `paper`
 (general, humanities), `slate` (math, science, engineering, code), `ink` (law, history,
-literature).
+literature). For slide-based courses with clear modules, also set `"chapter_tabs": true`.
 
 **1. Set up and extract.**
 ```bash
@@ -159,7 +163,12 @@ Use this order by default; drop a step only when it truly does not apply.
 | `:::exam` `:::takeaway` `:::cheatsheet` | exam angle, key takeaway, dense revision block |
 | `:::figure Claim sentence.` | inline SVG or an image; the caption states the claim |
 | `:::extra` | material beyond the source (marked "Beyond the source") |
+| `:::tr` | the explanation above, in the second language (Both / English / বাংলা switch) |
+| `:::panels` `:::chain` `:::tabs` | 2-5 peer cards side by side; a lifecycle as chips; a diagram in 2-4 switchable variants |
+| `:::tagline` | the question a chapter answers, in a handwritten line under its title |
 | `[[S1 p.12]]` | source chip; required on every factual section |
+| `[term]{.blue}` | highlighter (yellow, blue, green, pink, purple, orange), one meaning per colour |
+| `# Title {tag="Slides 1-13"}` | a pill above a chapter showing the source range |
 
 Plus normal Markdown: headings, lists, tables, `$inline$` and `$$display$$` math (KaTeX),
 fenced code, and ` ```mermaid ` blocks for quick structural diagrams.

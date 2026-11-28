@@ -48,7 +48,7 @@ BANNED = [
     (r'\b(this|the) (HTML|web ?page|artifact) (was|is) (generated|created|built)\b', 'production language in the guide'),
 ]
 EMOJI = re.compile('[\U0001F300-\U0001FAFF\U00002600-\U000026FF\U00002700-\U000027BF\U0001F000-\U0001F2FF️]')
-ALLOWED_HOSTS = ('cdn.jsdelivr.net',)
+ALLOWED_HOSTS = ('cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com')
 
 
 class Result:

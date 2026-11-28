@@ -1,4 +1,8 @@
-# Samples and their statistics
+# Samples and their statistics {tag="Chapter 1 · Slides 2-3"}
+
+:::tagline
+"One sample is one draw from a whole pile of possible answers."
+:::
 
 Before you can say how wrong a sample might be, you need words for the two things being
 compared: the group you care about and the part of it you actually measured. This chapter
@@ -28,9 +32,13 @@ A **statistic** is a number computed from a sample, such as the sample mean $\ba
 the statistic to estimate the parameter [[S1 p.2]].
 :::
 
-In words: the parameter is the true answer you want; the statistic is your best guess at it
-from the data you have. A useful memory hook is that **p**arameter goes with **p**opulation
-and **s**tatistic goes with **s**ample.
+In words: the [parameter]{.yellow} is the true answer you want; the [statistic]{.blue} is your
+best guess at it from the data you have. A useful memory hook is that **p**arameter goes with
+**p**opulation and **s**tatistic goes with **s**ample.
+
+:::tr
+**প্যারামিটার ও স্ট্যাটিস্টিক:** প্যারামিটার হলো পুরো population-এর আসল মান (যেমন μ), যা আমরা জানতে চাই কিন্তু সাধারণত জানি না। স্ট্যাটিস্টিক হলো আমাদের sample থেকে হিসাব করা মান (যেমন x̄), যা দিয়ে আমরা প্যারামিটার অনুমান করি। মনে রাখার কৌশল: **P**arameter → **P**opulation, **S**tatistic → **S**ample।
+:::
 
 The parameter is fixed. There is one true mean sleep for the whole university at a given
 time, even though nobody knows it. The statistic is not fixed: ask a different 50 students
@@ -38,6 +46,10 @@ and you will get a different $\bar{x}$. The lecture calls this **sampling variab
 different samples give different values of the statistic [[S1 p.2]]. Sampling variability is
 not a mistake anyone made. It happens even when every sample is drawn perfectly at random and
 every answer is recorded perfectly, simply because each sample contains different people.
+
+:::tr
+**Sampling variability (স্যাম্পলিং ভ্যারিয়েবিলিটি):** প্যারামিটার স্থির থাকে, কিন্তু প্রতিটি নতুন sample-এ ভিন্ন মানুষ থাকে বলে স্ট্যাটিস্টিকের মান প্রতিবার একটু আলাদা হয়। এটা কোনো ভুল নয়; নিখুঁতভাবে random sample নিলেও এটা ঘটে।
+:::
 
 :::contrast
 "My sample mean was 6.8 hours, so the average student sleeps 6.8 hours."
@@ -73,8 +85,20 @@ answer you have.
 
 **Its centre is the truth.** The mean of all those sample means equals the population mean:
 the mean of $\bar{x}$ is $\mu$ [[S1 p.3]]. Because of this, $\bar{x}$ is called an
-**unbiased estimator** of $\mu$: it does not systematically aim too high or too low. Any one
+[unbiased estimator]{.green} of $\mu$: it does not systematically aim too high or too low. Any one
 sample can miss, in either direction, but the misses cancel out on average.
+
+:::tr
+**Unbiased estimator:** সব সম্ভাব্য sample mean-এর গড় ঠিক population mean μ-এর সমান। তাই x̄ গড়ে বেশি বা কম দিকে ঝুঁকে থাকে না। একটি sample ভুল করতে পারে, কিন্তু অনেক sample-এর ভুলগুলো গড়ে কাটাকাটি হয়ে যায়।
+:::
+
+:::chain From one sample to the whole pile
+Population :: fixed μ, unknown
+Sample :: n values drawn at random
+Statistic :: x̄ from this sample
+Repeat :: many samples, many x̄
+Sampling distribution :: centred on μ
+:::
 
 :::formula The centre of the sampling distribution
 $$ E(\bar{x}) = \mu $$

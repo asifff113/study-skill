@@ -4,8 +4,10 @@
   "subject": "Introductory Statistics, Lecture 5",
   "level": "First-year undergraduate",
   "depth": "standard",
-  "palette": "slate",
+  "palette": "sketch",
   "language": "en",
+  "second_language": "bn",
+  "chapter_tabs": true,
   "sources": "source/manifest.json",
   "min_coverage": 0.9,
   "skip": [

@@ -120,6 +120,25 @@ worked case. Different representations of the same idea use the same names and s
 | Languages | patterns in real sentences, annotated examples, production exercises that fade support |
 | Exam prep from past papers | topics ranked by how often they recur, every past question solved in full, the course's own notation and conventions |
 
+## What students say makes a guide feel worth studying
+
+From guides students rated highly (exam prep from lecture slides, visual and bilingual):
+
+- **Organise by the course's own modules**, each tagged with its slide range, so the student
+  can map the guide onto the lecture ("Module 3 · Slides 19-26").
+- **Open each chapter with its question** in one line (`:::tagline`).
+- **Groups of related terms side by side** (`:::panels`): component, connector, style as
+  three cards, each defined in one or two sentences, then the paragraph that relates them.
+- **Colour means something and stays consistent**: each style, actor or category keeps one
+  highlighter colour in the prose, its diagram nodes and its table cells.
+- **Flag what the exam loves.** If the source stresses a table or a distinction ("memorise
+  this 2x2 matrix"), say so in an `:::exam` box and reproduce the table in full.
+- **Let them play with the mechanism**: switch between variants of a diagram (`:::tabs`),
+  step a request through the system, press a button that crashes a pod and watch it heal.
+- **Bilingual on request**: an explanation in the student's first language under each
+  English paragraph, technical terms kept in English as they appear in exams.
+- **A scored quiz at the end** with explanations for every option, covering every chapter.
+
 ## What to avoid
 
 - Definition-first openings with no reason to care; glossaries up front.
